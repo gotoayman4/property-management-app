@@ -1,4 +1,4 @@
-﻿{
+{
   "chat.useAgentsMdFile": true,
   "github.copilot.chat.commitMessageGeneration.instructions": [
     {

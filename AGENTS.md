@@ -272,6 +272,11 @@ If you fail to solve a problem after 2 attempts, STOP guessing. Search the web o
 The developer does not read code. Do NOT echo code blocks in chat responses. Describe WHAT changed in plain language (1-2 sentences) and WHERE (file path + line range). Use file edit tools directly — never paste code back in chat. Only show code when the user explicitly asks "show me the code."
 → Source: `00-ai-fundamentals/beginner-vibe-coder-guide.md`
 
+### Docs-Decision Before "Done"
+
+Every task MUST end with `Docs: updated <files> | N/A (<reason>)`. Trigger-changes (new endpoint, table, env var, dependency, auth/RBAC, shared component, convention, guardrail) MUST update steering docs in the same iteration — stale docs mislead the next session worse than missing docs.
+→ Source: `07-documentation/documentation-strategy.md`
+
 ---
 
 ## RTL & Arabic (Always Active — All Projects Are Bilingual)
@@ -352,6 +357,7 @@ Set and enforce budgets: LCP < 2.5s, bundle < 200KB gzipped, API p95 < 500ms. Re
 4. Look up task type in `_guidelines/_index/MASTER_INDEX.md` (mirrored by `sync-guidelines.ps1`)
 5. Load primary guideline files per task-type table
 6. Apply compact extracts when context is tight (<20K tokens)
+7. Read `docs/AI_CONTEXT.md` for the compressed project overview; load `docs/AI_ARCHITECTURE.md` sections on demand per task
 
 ---
 
