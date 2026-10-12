@@ -492,6 +492,10 @@ npm run typecheck     # tsc --noEmit (strict mode, node + web projects)
 npm test              # Vitest unit tests
 npm run test:e2e      # Playwright E2E tests (both RTL and LTR)
 npm run start         # Preview the built app locally (electron-vite preview)
+npm run docs:census   # one home per fact across the mandated doc set (milestone exit)
+npm run guard:decisions # docs/adr set, index and log agree (milestone exit)
+npm run guard:breadth # the mode binds the steering write — no more steering files than the mode allows
+npm run guard:tiers   # every guard declares its own @tier; the gate set is derived, not listed
 ```
 
 Before suggesting any code change, verify it would pass `lint` and `typecheck`.
