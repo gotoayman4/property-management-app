@@ -28,7 +28,7 @@ ALL user input MUST be validated at system boundaries (API controllers, DTOs). U
 
 ### Authentication Code Review
 
-Authentication code MUST receive 100% human review. No exceptions.
+Authentication code gets the highest scrutiny in EVERY mode: AI self-review + an automated auth-flow test at each milestone, plus an independent fresh-session AI review before shipping any auth change. Security never relaxes; no human reviewer is required.
 → Source: `02-engineering-practices/security-engineering.md`
 
 ### Dependency Audit
@@ -109,9 +109,9 @@ Commit after every working increment. Granular commits = cheap rollbacks. NEVER 
 Commit messages MUST be descriptive with type and scope (conventional commit format). Future you and future AI need the context.
 → Source: `03-git-and-ci/git-workflow-strategy.md`
 
-### Revert Broken AI Output Immediately
+### Fix the Change, Revert the Approach
 
-Do not debug-in-place. Revert broken AI output immediately and regenerate with better constraints.
+A failing check on a sound change is fixed and re-run, up to two attempts. A wrong approach — or fixes that keep landing on new breakage — is reverted or stashed and regenerated with better constraints. Never debug forward past the second failed fix.
 → Source: `03-git-and-ci/git-workflow-strategy.md`
 
 ### Checkpoint Before Major AI Operations
@@ -151,7 +151,7 @@ Code comments in this project serve the NEXT AI session, not human readers. Use 
 - **CONSTRAINT:** What must this code NOT violate? (security, business rules, performance)
 - **DECISION:** Why was this approach chosen over alternatives? (when non-obvious)
 - **CAVEAT:** What edge cases or surprising behaviors exist? (when behavior may surprise)
-  Every file MUST start with a file-level comment providing context for an AI agent seeing it for the first time. Every exported function MUST have JSDoc/TSDoc with what it does, parameters, return value, and side effects. NEVER restate what the code does — comments add CONTEXT the code itself cannot express.
+  File headers and JSDoc/TSDoc are required only where purpose, constraints, or a public contract are not inferable from the name or signature. NEVER restate what the code does — comments add CONTEXT the code itself cannot express.
   → Source: `02-engineering-practices/ai-code-documentation.md`
 
 ### One Source of Truth Per State Type
@@ -234,7 +234,7 @@ Design system adoption MUST NOT block feature development. New features use desi
 
 ### AI Output is Draft, Not Final
 
-First AI output is ALWAYS a draft. Treat as draft. Iterate at least once. Accepting first output without review is an anti-pattern.
+Treat first AI output as a draft; iterate WHEN it misses acceptance criteria.
 → Source: `00-ai-fundamentals/ai-collaboration-mindset.md`
 
 ### Specify Acceptance Criteria
@@ -354,7 +354,7 @@ Set and enforce budgets: LCP < 2.5s, bundle < 200KB gzipped, API p95 < 500ms. Re
 1. Read this AGENTS.md — always
 2. Read WORLD.md for product intent guardrails
 3. For UI/UX work: also load `_guidelines/02-engineering-practices/ux-design-principles.md`, `_guidelines/02-engineering-practices/bidirectional-design-principles.md`, `_guidelines/06-frontend-patterns/visual-design-principles.md`
-4. Look up task type in `_guidelines/_index/MASTER_INDEX.md` (mirrored by `sync-guidelines.ps1`)
+4. Need a file you cannot name? Look up the task type in `_guidelines/_index/MASTER_INDEX.md` (mirrored by `sync-guidelines.ps1`)
 5. Load primary guideline files per task-type table
 6. Apply compact extracts when context is tight (<20K tokens)
 7. Read `docs/AI_CONTEXT.md` for the compressed project overview; load `docs/AI_ARCHITECTURE.md` sections on demand per task
@@ -605,8 +605,8 @@ Since the developer (vibe coder) cannot read code, AI MUST optimize responses fo
 3. **Search for `[FILL]`** and replace ALL occurrences with project-specific values
 4. **Review** the global rules above — remove any that don't apply to your stack
 5. **Add** any project-specific rules in the designated section
-6. **Commit** to Git. Treat this file as code — changes go through review.
-7. **Never let AI modify this file without human approval.**
+6. **Commit** to Git. Treat this file as code — a MAJOR change needs an explicit recorded owner decision (governance, not code review).
+7. **Never let AI make a MAJOR change to this file without an explicit recorded owner decision.**
 
 ## Maintenance
 
@@ -630,4 +630,49 @@ Since the developer (vibe coder) cannot read code, AI MUST optimize responses fo
 
 ## Skills
 
-Skill files live at `_skills/<name>.skill.md`. Load when the trigger matches the current task.
+<!-- BEGIN generated:skills-block — written by sync-guidelines.ps1, do not edit inside -->
+
+**Every skill here is task-activated.** Before starting a task, scan the `Load when`
+column. When a row matches, open that skill and follow it, and announce it in chat as
+`Skill: <name> activated`.
+
+**Record the activation.** The chat announcement is what the human sees; it is not evidence.
+When you open a skill, append one line to `docs/skill-activations.log` in this project:
+`<ISO-8601 timestamp> | <skill-name> | <the task that triggered it>`. A receipt naming a
+skill this project does not carry is a false receipt, so the log is validated against the
+delivered set.
+
+**Where the files live.** `_skills/<name>/SKILL.md` is the synced mirror this project reads:
+present after a sync, absent in a fresh clone until one runs. The canonical source is the
+central steering repo's `guidelines/global-configs/skills/` — the mirror is a copy of it,
+and only the skills that fit this project's stack are copied.
+
+A skill never outranks `AGENTS.md`: where the two disagree, `AGENTS.md` wins. And a row whose
+`Applies to` does not cover this project's stack is **not applicable** — skip it rather than
+adapting it, because a skill written for a stack this project forbids will contradict the
+constitution if it is followed anyway.
+
+**The sync applies the same rule when it copies.** `_skills/` is not the whole pool:
+`plan-skills.js` reads each project's `### Stack` table, its `### Forbidden …` list and its
+`package.json`, copies only the skills that fit and prunes the ones that no longer do.
+`npm run plan:skills` prints that decision for every registered project without touching
+anything. A project that declares no stack at all receives everything, because nothing can be
+ruled out — the right default for an empty folder, the wrong one for a project that simply
+never filled the table in.
+
+| Skill                                                                     | Load when                                                                                                                                                                                                                                                                                                          | Applies to | Status   |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | -------- |
+| [architect](_skills/architect/SKILL.md)                                   | Architecture and system-design review. Use when designing a system, challenging an existing architecture, resolving ambiguous or conflicting requirements, or producing an implementation-ready design spec. Triggers on "design a system", "architect this", "review my design", "stress-test this architecture". | —          | Advisory |
+| [code-review](_skills/code-review/SKILL.md)                               | AI code review for correctness, security, consistency, simplicity and maintainability. Use when reviewing a diff or a PR, or when assessing code quality. Triggers on "review this code", "code review", "check this PR".                                                                                          | —          | Advisory |
+| [debug-without-code](_skills/debug-without-code/SKILL.md)                 | Behavioural debugging for people who cannot read code. Use when something is visually broken or misbehaving and the user needs a plain-language diagnosis from screenshots and DevTools Console errors. Triggers on "something's broken", "it's not working", "help me debug".                                     | —          | Advisory |
+| [deploy-production](_skills/deploy-production/SKILL.md)                   | Production deployment to free-tier hosting (Vercel, Netlify, Cloudflare Pages). Use when shipping, releasing or going live, including the pre-deploy checklist and the post-deploy smoke test. Triggers on "deploy", "ship to production", "go live", "publish".                                                   | —          | Advisory |
+| [first-project-setup](_skills/first-project-setup/SKILL.md)               | Zero-to-running project bootstrap for a first-time vibecoder. Use when starting a new project from scratch or when the user asks how to begin. Covers scaffolding, Git, the constitution files, the local CI hooks, and the first feature.                                                                         | —          | Advisory |
+| [implementation-plan](_skills/implementation-plan/SKILL.md)               | Execution-optimised implementation plans for an AI agent — vertical slices, ordered tasks, per-task validation and a completion checklist. Use when a feature, PRD or spec needs a step-by-step execution plan. Triggers on "create a plan", "break this down into tasks", "implementation plan".                  | —          | Advisory |
+| [mui-design-system](_skills/mui-design-system/SKILL.md)                   | MUI v7+ design-system standards for bilingual (RTL/LTR) applications — shared components over raw primitives, design tokens, portal and aria rules, dialog focus restoration, dark mode and WCAG 2.1 AA. Use in any project whose stack is MUI.                                                                    | `mui`      | Advisory |
+| [performance-audit](_skills/performance-audit/SKILL.md)                   | Performance audit and profiling — Core Web Vitals, bundle size, render counts, and API/database latency measured against explicit budgets. Use when something is slow, before optimising, or when reviewing a PR for performance regressions. Triggers on "this is slow", "optimize this", "performance review".   | —          | Advisory |
+| [refactoring](_skills/refactoring/SKILL.md)                               | Safe, incremental refactoring that never changes behaviour. Use when restructuring, cleaning up or simplifying existing code, with tests as the contract that must keep passing. Triggers on "refactor this", "clean up this code", "improve this structure".                                                      | —          | Advisory |
+| [security-audit](_skills/security-audit/SKILL.md)                         | Security audit against the OWASP Top 10 — attack-surface inventory, authentication and authorisation review, dependency audit and secrets check. Use when reviewing code for vulnerabilities, after writing auth code, or before a production deploy. Triggers on "security review", "check for vulnerabilities".  | —          | Advisory |
+| [test-generation](_skills/test-generation/SKILL.md)                       | Behavioural test generation — happy path, edge cases, error cases and auth boundaries, using the project's existing test framework. Use when code needs tests or coverage. Triggers on "write tests for this", "add test coverage", "generate tests".                                                              | —          | Advisory |
+| [unsaved-changes-protection](_skills/unsaved-changes-protection/SKILL.md) | Unsaved-changes protection for forms — dirty-state tracking, route blockers, dialog close guards and multi-tab aggregation. Use when generating or modifying any form that can lose unsaved work. Triggers on "unsaved changes", "dirty state", "prevent accidental navigation".                                   | —          | Advisory |
+
+<!-- END generated:skills-block -->

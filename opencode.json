@@ -1,6 +1,10 @@
 ﻿{
   "$schema": "https://opencode.ai/config.json",
-  "instructions": ["D:\\WebApps\\global-guidelines-for-a-vibe-coder\\_index\\RETRIEVAL_RULES.md"],
+  "instructions": [
+    "AGENTS.md",
+    "_guidelines/_index/RETRIEVAL_RULES.md",
+    "D:\\WebApps\\global-guidelines-for-a-vibe-coder\\_index\\RETRIEVAL_RULES.md"
+  ],
   "permission": {
     "skill": { "*": "allow" }
   }
