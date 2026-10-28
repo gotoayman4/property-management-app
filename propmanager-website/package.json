@@ -8,7 +8,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "generate:assets": "node scripts/generate-assets.mjs"
+    "generate:assets": "node scripts/generate-assets.mjs",
+    "audit:gate": "node ../_guidelines/global-configs/scripts/audit-gate.js"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

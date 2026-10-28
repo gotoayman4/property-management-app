@@ -111,7 +111,7 @@ Every project MUST have pre-commit hooks (husky + lint-staged) running: ESLint, 
 
 ### Pre-Commit + Pre-Push Gates
 
-CI runs locally and remotely: `.github/workflows/ci.yml` (lint, typecheck, tests) is the push gate for every push and PR, and `git push --no-verify` is forbidden in every mode. Hooks MUST NOT require real secrets. **Two loops, not one:** the edit loop is `npm run lint` + `npm run typecheck` + the affected Vitest files; the push gate is the full CI set (`npm run lint`, `npm run typecheck`, `npm test`). A full-gate result cited at a milestone belongs in an artifact under `docs/gate-receipts/<UTC-stamp>.md`, cited by path — a hand-copied number decays silently.
+CI runs locally and remotely: `.github/workflows/ci.yml` (lint, typecheck, tests) is the push gate for every push and PR, and `git push --no-verify` is forbidden in every mode. Hooks MUST NOT require real secrets. **Two loops, not one:** the edit loop is `npm run lint` + `npm run typecheck` + the affected Vitest files; the push gate is the full CI set (`npm run lint`, `npm run typecheck`, `npm test`). A full-gate result cited at a milestone belongs in an artifact under `docs/gate-receipts/<UTC-stamp>.md`, cited by path — a hand-copied number decays silently. **Disclosed gap: no dependency audit runs in that CI set.** `npm run audit:gate` audits both npm roots (`.` and `propmanager-website/`) through the fail-closed wrapper, but the wrapper lives in the gitignored `_guidelines/` mirror and the central guidelines repo is private, so a fresh CI checkout cannot reach it — the choice to vendor a committed copy or restore the mirror in CI with a token is an owner decision, not something to paper over with a step that cannot pass. Until it is made, every session MUST run `npm run audit:gate` before a release or milestone exit and cite the verdict in the gate receipt. A bare `npm audit` is not a substitute: an unreachable registry prints nothing and exits 0, which reads as a pass.
 → Source: `03-git-and-ci/local-ci-strategy.md`
 
 ---
@@ -498,6 +498,8 @@ npm run lint          # ESLint (TypeScript rules)
 npm run typecheck     # tsc --noEmit (strict mode, node + web projects)
 npm test              # Vitest unit tests
 npm run test:e2e      # Playwright E2E tests (both RTL and LTR)
+npm run audit:gate    # dependency audit, fail-closed wrapper, BOTH npm roots (`.` + propmanager-website/)
+npm run audit:gate:website # the Astro marketing site alone — its own lockfile, deployed to Netlify
 npm run start         # Preview the built app locally (electron-vite preview)
 npm run docs:census   # one home per fact across the mandated doc set (milestone exit)
 npm run guard:tiers   # every guard declares its own @tier; the gate set is derived, not listed

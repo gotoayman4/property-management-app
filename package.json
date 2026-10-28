@@ -13,7 +13,7 @@
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "rebuild:node": "npm rebuild better-sqlite3",
-    "rebuild:electron": "electron-rebuild -f -v 43.1.1",
+    "rebuild:electron": "electron-rebuild -f",
     "start": "npm run rebuild:electron && electron-vite preview",
     "dev": "electron-vite dev",
     "build": "npm run check:i18n && npm run rebuild:electron && npm run typecheck && electron-vite build",
@@ -30,6 +30,8 @@
     "test:watch": "vitest",
     "test:e2e": "npm run build && playwright test",
     "check:i18n": "node scripts/check-i18n-parity.js",
+    "audit:gate": "node _guidelines/global-configs/scripts/audit-gate.js && npm run audit:gate:website",
+    "audit:gate:website": "npm run audit:gate --prefix propmanager-website",
     "docs:census": "node _guidelines/global-configs/scripts/check-doc-census.js .",
     "guard:tiers": "node _guidelines/global-configs/scripts/check-guard-tiers.js .",
     "guard:mode": "node _guidelines/global-configs/scripts/check-mode-conformance.js ."
@@ -45,7 +47,7 @@
     "@mui/x-data-grid": "^9.9.0",
     "@mui/x-date-pickers": "^9.9.0",
     "adm-zip": "^0.6.0",
-    "bcrypt": "^5.1.1",
+    "bcrypt": "^6.0.0",
     "better-sqlite3": "12.11.1",
     "electron-log": "^5.4.4",
     "exceljs": "^4.4.0",
@@ -57,7 +59,7 @@
     "react-router-dom": "^7.1.0",
     "stylis": "^4.3.0",
     "stylis-plugin-rtl": "^2.1.1",
-    "zod": "4.4.3",
+    "zod": "4.6.7",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
@@ -68,14 +70,14 @@
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@types/adm-zip": "^0.5.8",
-    "@types/bcrypt": "^5.0.2",
+    "@types/bcrypt": "^6.0.0",
     "@types/better-sqlite3": "^7.6.12",
     "@types/node": "^22.19.1",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
-    "@vitest/coverage-v8": "^3.2.7",
-    "electron": "43.1.1",
+    "@vitest/coverage-v8": "^4.1.11",
+    "electron": "43.8.4",
     "electron-builder": "^26.0.12",
     "electron-vite": "^5.0.0",
     "eslint": "^9.19.0",
@@ -91,7 +93,7 @@
     "react-dom": "^19.2.1",
     "typescript": "^5.9.3",
     "vite": "^7.2.6",
-    "vitest": "^3.0.4"
+    "vitest": "^4.1.11"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
@@ -105,10 +107,11 @@
   "//": "allowScripts approvals below are VERSION-PINNED (npm 12+ install-scripts policy). After upgrading any listed package, re-run: npm install-scripts approve <pkg> — otherwise npm rebuild silently skips its native build and the app/tests fail with NODE_MODULE_VERSION mismatch.",
   "allowScripts": {
     "better-sqlite3@12.11.1": true,
-    "bcrypt@5.1.1": true,
+    "bcrypt@6.0.0": true,
     "electron-winstaller@5.4.0": true,
     "esbuild@0.25.12": true,
     "esbuild@0.28.1": true,
-    "unrs-resolver@1.12.2": true
+    "unrs-resolver@1.12.2": true,
+    "electron@43.8.4": true
   }
 }
