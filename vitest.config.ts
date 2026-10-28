@@ -12,8 +12,20 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   // Exclude Playwright E2E specs and config from Vitest discovery — they use
   // @playwright/test, not vitest, and must not be collected here.
+  // `_guidelines/` is the synced guidelines mirror: it ships the CENTRAL repo's own
+  // node:test suites (`_guidelines/global-configs/scripts/tests/*.test.js`), which are not this
+  // project's tests and have no vitest suite in them — Vitest 4 collects them and each one fails
+  // "No test suite found". Excluding the mirror keeps a synced directory out of the test tree.
   test: {
-    exclude: ['**/node_modules/**', '**/dist/**', '**/out/**', 'e2e/**', 'playwright.config.ts'],
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/out/**',
+      '**/_guidelines/**',
+      '**/_skills/**',
+      'e2e/**',
+      'playwright.config.ts'
+    ],
     testTimeout: 15_000,
     coverage: {
       provider: 'v8',
