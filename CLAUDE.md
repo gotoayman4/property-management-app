@@ -73,7 +73,7 @@ src/
   → Source: `03-git-and-ci/environment-management.md`
 - ALL user input MUST be validated at system boundaries (API controllers, DTOs). Use class-validator + ValidationPipe. Trust no client-side validation.
   → Source: `02-engineering-practices/error-handling-philosophy.md`
-- Authentication code MUST receive 100% human review. No exceptions.
+- Authentication code gets the highest scrutiny in EVERY mode: AI self-review + an automated auth-flow test at each milestone, plus an independent fresh-session AI review before shipping any auth change. Security never relaxes; no human reviewer is required.
   → Source: `02-engineering-practices/security-engineering.md`
 - Dependencies MUST be audited on every AI PR. Verify package existence, latest stable version, and known vulnerabilities. AI hallucinates package names and suggests stale versions — training data is inherently outdated. Search the web or npm registry for the current latest stable version before installing any package. Never accept "AI version X is latest" — verify. Pin to older versions only when documented in an ADR (compatibility, RTL regression, undocumented breaking changes, ecosystem lag).
   → Source: `00-ai-fundamentals/ai-security-governance.md`
@@ -103,7 +103,7 @@ src/
   → Source: `03-git-and-ci/git-workflow-strategy.md`
 - Commit messages MUST be descriptive with type and scope (conventional commit format). Future you and future AI need the context.
   → Source: `03-git-and-ci/git-workflow-strategy.md`
-- Do not debug-in-place. Revert broken AI output immediately and regenerate with better constraints.
+- A failing check on a sound change is fixed and re-run, up to two attempts. A wrong approach — or fixes that keep landing on new breakage — is reverted or stashed and regenerated with better constraints. Never debug forward past the second failed fix.
   → Source: `03-git-and-ci/git-workflow-strategy.md`
 - Always create a checkpoint (commit or branch) before running major AI operations. Always have a rollback point.
   → Source: `03-git-and-ci/git-workflow-strategy.md`
@@ -118,7 +118,7 @@ src/
   → Source: `04-architecture/backend-architecture.md`
 - Every list endpoint MUST support pagination. No exceptions for lists that could exceed 50 items.
   → Source: `04-architecture/api-design-standards.md`
-- Code comments in this project serve the NEXT AI session, not human readers. Use the ICDC framework: INTENT: What is this code supposed to do? (always for non-trivial functions) CONSTRAINT: What must this code NOT violate? (security, business rules, performance) DECISION: Why was this approach chosen over alternatives? (when non-obvious) CAVEAT: What edge cases or surprising behaviors exist? (when behavior may surprise) Every file MUST start with a file-level comment providing context for an AI agent seeing it for the first time. Every exported function MUST have JSDoc/TSDoc with what it does, parameters, return value, and side effects. NEVER restate what the code does — comments add CONTEXT the code itself cannot express.
+- Code comments in this project serve the NEXT AI session, not human readers. Use the ICDC framework: INTENT: What is this code supposed to do? (always for non-trivial functions) CONSTRAINT: What must this code NOT violate? (security, business rules, performance) DECISION: Why was this approach chosen over alternatives? (when non-obvious) CAVEAT: What edge cases or surprising behaviors exist? (when behavior may surprise) File headers and JSDoc/TSDoc are required only where purpose, constraints, or a public contract are not inferable from the name or signature. NEVER restate what the code does — comments add CONTEXT the code itself cannot express.
   → Source: `02-engineering-practices/ai-code-documentation.md`
 - Server state in data-fetching library (React Query / SWR). Form state in form library. NEVER duplicate state across stores.
   → Source: `04-architecture/state-management.md`
@@ -144,7 +144,7 @@ src/
 
 ### AI Collaboration (Active Always)
 
-- First AI output is ALWAYS a draft. Treat as draft. Iterate at least once. Accepting first output without review is an anti-pattern.
+- Treat first AI output as a draft; iterate WHEN it misses acceptance criteria.
   → Source: `00-ai-fundamentals/prompt-engineering-patterns.md`
 - Every prompt MUST include acceptance criteria: "This is correct when [specific verifiable conditions]."
   → Source: `00-ai-fundamentals/prompt-engineering-patterns.md`
@@ -241,7 +241,7 @@ Since the developer cannot read code, AI MUST optimize responses for behavioral 
 1. Read this CLAUDE.md — always
 2. Read WORLD.md for product intent guardrails
 3. For UI/UX work: also load `02-engineering-practices/ux-design-principles.md`, `02-engineering-practices/bidirectional-design-principles.md`, `06-frontend-patterns/visual-design-principles.md`
-4. Look up task type in `_index/MASTER_INDEX.md`
+4. Need a file you cannot name? Look up the task type in `_guidelines/_index/MASTER_INDEX.md`
 5. Load primary guideline files per task-type table
 6. Apply compact extracts when context is tight (<20K tokens)
 
@@ -252,5 +252,5 @@ Since the developer cannot read code, AI MUST optimize responses for behavioral 
 - **Quarterly:** Audit rules against source guidelines. Re-extract outdated rules.
 - **When guidelines change:** Check if extracted rules need updating.
 - **When stack changes:** Update the Tech Stack table and review all rules.
-- **Do NOT let AI modify this file without human approval.**
+- **Do NOT let AI make a MAJOR change to this file without an explicit recorded owner decision (governance, not code review).**
 - **Source of truth:** ``

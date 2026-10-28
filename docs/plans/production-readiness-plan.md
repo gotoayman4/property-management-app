@@ -296,9 +296,11 @@ Consequences applied throughout this document:
 
 - **No README.md anywhere** in the repo. `electron-builder.yml:9` excludes one that was never
   created. Fix: write README (install/build/run). Effort: **M**.
-- **No install / deployment / onboarding / IPC docs.** Existing: `AGENTS.md`, `WORLD.md`,
+- **No install / deployment / onboarding / IPC docs.** Existing at the time: `AGENTS.md`, `WORLD.md`,
   `ARCHITECTURE_INDEX.md`, `SRS_Property_Management_App_EN.md`, two ADRs. Fix: add the missing
-  guides. Effort: **M**.
+  guides. Effort: **M**. _(Done — `docs/deployment.md`, `docs/developer-onboarding.md`, `docs/IPC.md`
+  and `docs/release-checklist.md` now exist; `ARCHITECTURE_INDEX.md` was later deleted, because the
+  mandated doc set is AGENTS.md + WORLD.md + README.md + `docs/AI_ARCHITECTURE.md` — do not recreate it.)_
 - **`CLAUDE.md` and `.github/copilot-instructions.md` are uncustomized starter templates** still
   containing `[FILL]` placeholders. Fix: customize or delete. Effort: **S**.
 

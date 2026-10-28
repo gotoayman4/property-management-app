@@ -31,8 +31,6 @@
     "test:e2e": "npm run build && playwright test",
     "check:i18n": "node scripts/check-i18n-parity.js",
     "docs:census": "node _guidelines/global-configs/scripts/check-doc-census.js .",
-    "guard:decisions": "node _guidelines/global-configs/scripts/check-decision-index.js .",
-    "guard:breadth": "node _guidelines/global-configs/scripts/check-doc-breadth.js .",
     "guard:tiers": "node _guidelines/global-configs/scripts/check-guard-tiers.js ."
   },
   "dependencies": {

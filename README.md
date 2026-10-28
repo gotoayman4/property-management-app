@@ -37,9 +37,6 @@ npm run dev
 
 # Build for production
 npm run build
-
-# Preview the built app
-npm run preview
 ```
 
 ## Available Scripts
@@ -48,9 +45,8 @@ npm run preview
 | -------------------- | --------------------------------------------------------------- |
 | `npm run dev`        | Start Electron + Vite dev server with hot reload                |
 | `npm run build`      | Production build (Electron packager)                            |
-| `npm run preview`    | Preview the built app locally                                   |
 | `npm run lint`       | ESLint (TypeScript rules)                                       |
-| `npm run type-check` | TypeScript strict mode check (`tsc --noEmit`)                   |
+| `npm run typecheck`  | TypeScript strict mode check (`tsc --noEmit`)                   |
 | `npm test`           | Vitest unit tests                                               |
 | `npm run test:e2e`   | Playwright E2E tests (builds first, then runs both RTL and LTR) |
 | `npm run check:i18n` | Verify Arabic/English translation key parity                    |
@@ -90,9 +86,10 @@ src/
 │   └── utils/               # Error messages, helpers
 └── preload/                 # Preload bridge (window.api)
 e2e/                         # Playwright E2E tests
-docs/
-├── adr/                     # Architecture Decision Records
-└── plans/                   # Implementation plans
+installer/                   # PropManager.iss — Inno Setup 6 (bilingual en/ar)
+scripts/                     # build-installer.mjs, extract-changelog.mjs
+propmanager-website/         # Astro marketing site (Netlify, separate deploy)
+docs/                        # see Documents below
 ```
 
 ## Architecture
@@ -102,6 +99,23 @@ docs/
 - **Atomic writes:** Financial operations use `db.transaction()` for atomicity. Ledger entries are immutable.
 - **Magic-byte file validation:** File uploads verified via `file-type@16.5.4` — never trust extensions.
 - **Logging:** Centralized `electron-log` — file transport in production, console in dev.
+- **Offline by design:** no cloud, no network calls, no server — the explicit non-goal in `WORLD.md`. Distribution is GitHub Releases + the in-app auto-updater + the Astro marketing site.
+
+## Documents
+
+| Document                                                 | What it owns                                                      |
+| -------------------------------------------------------- | ----------------------------------------------------------------- |
+| `AGENTS.md`                                              | Rules, pinned stack, forbidden patterns, gates, release procedure |
+| `WORLD.md`                                               | Product intent and the non-goals (scope-creep guardrail)          |
+| `SRS_Property_Management_App_EN.md`                      | Canonical requirements — all 17 modules, NFRs, data model         |
+| `docs/AI_ARCHITECTURE.md`                                | Subsystems, module trace, IPC registry, how to change safely      |
+| `docs/IPC.md`                                            | Channel-by-channel reference                                      |
+| `docs/release-checklist.md`                              | Ship steps: tag → CI installer → publish → updater + site         |
+| `docs/deployment.md` + `docs/deployment-architecture.md` | Installer, GitHub Releases, updater feed, Netlify site            |
+| `docs/developer-onboarding.md`                           | Zero-to-running environment                                       |
+| `docs/adr/`                                              | Architecture Decision Records                                     |
+| `DEVTOOLS.md`                                            | AI tool-config directory inventory and `.gitignore` patterns      |
+| `_guidelines/_index/MASTER_INDEX.md`                     | Task-type routing into the mirrored global guidelines             |
 
 ## License
 

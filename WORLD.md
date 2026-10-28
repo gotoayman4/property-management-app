@@ -3,8 +3,16 @@
 **Purpose:** Define what this project exists to do — and what it must NOT become. This file prevents AI (and humans) from adding features that violate the product vision.
 
 **Source:** `SRS_Property_Management_App_EN.md` (canonical requirements)
-**Last Updated:** 2026-07-16
+**Last Updated:** 2026-10-23
 **How AI uses this:** Before suggesting any feature, AI checks WORLD.md for guardrail violations. Features that cross NOT boundaries are rejected automatically.
+
+---
+
+## Speed Mode
+
+- **mode:** `standard` — `vibe | standard | guarded` per `_guidelines/01-workflow-methodology/speed-tiered-workflow.md`
+- **Set:** 2026-10-23 — declared explicitly in the fleet speed-mode audit. The project was previously undeclared, which resolved to `standard`; this records the mode rather than changing it. Revisit when the steady state changes. The mode is a loop-speed setting, not a lifecycle stage: a release never escalates this line.
+- **Release exit:** runs the full chain on a release override and records its **release class** — `pilot` (live testing, demo, beta) or `production` (final launch) — in the release tag or commit message; this file changes only when the steady state changes.
 
 ---
 
@@ -184,6 +192,6 @@ This app has no network state. There is no SWR, React Query, or any server-state
 
 - Canonical requirements: `SRS_Property_Management_App_EN.md`
 - Project constitution: `AGENTS.md`
-- Document navigation: `ARCHITECTURE_INDEX.md`
+- Document navigation: `README.md`
 - Bidirectional design principles: `_guidelines/02-engineering-practices/bidirectional-design-principles.md`
 - Frontend patterns: `_guidelines/06-frontend-patterns/`
