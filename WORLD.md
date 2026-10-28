@@ -10,8 +10,8 @@
 
 ## Speed Mode
 
-- **mode:** `standard` — `vibe | standard | guarded` per `_guidelines/01-workflow-methodology/speed-tiered-workflow.md`
-- **Set:** 2026-10-23 — declared explicitly in the fleet speed-mode audit. The project was previously undeclared, which resolved to `standard`; this records the mode rather than changing it. Revisit when the steady state changes. The mode is a loop-speed setting, not a lifecycle stage: a release never escalates this line.
+- **mode:** `vibe` — `vibe | standard | guarded` per `_guidelines/01-workflow-methodology/speed-tiered-workflow.md`
+- **Set:** 2026-10-28 — declared at the fleet's speed-mode defaulting pass. What this mode actually buys here is the READ budget (≤40K tokens before the first edit), because this project has no local pre-push gate to scale: the owner's standing decision is that the push gate stays the remote `.github/workflows/ci.yml` (i18n parity + lint + typecheck + suite on every push, plus `release.yml` at the ship boundary), so nothing per-push is deferred by declaring `vibe` and nothing is weakened by it either. `npm run guard:mode` reports "no pre-push hook" here on purpose — that is recorded debt the owner chose, not a regression. Revisit when the steady state changes. The mode is a loop-speed setting, not a lifecycle stage: a release never escalates this line.
 - **Release exit:** runs the full chain on a release override and records its **release class** — `pilot` (live testing, demo, beta) or `production` (final launch) — in the release tag or commit message; this file changes only when the steady state changes.
 
 ---

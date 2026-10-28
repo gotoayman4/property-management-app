@@ -13,7 +13,7 @@ For deeper context, a `_guidelines/` mirror is available in this project (run `s
 
 ### Mode Scales Ceremony, Never Security
 
-`mode: vibe | standard | guarded` in WORLD.md — **this project declares `standard`**. The mode scales what a session reads (≤40K / ≤90K / ≤160K tokens before the first edit) and what the per-push gate runs. Never scaled: security, no fake evidence, revert-broken-output, the decision record, and the ship boundary (critical flows LTR+RTL, full pipeline green). Escalation is automatic on evidence. Detail: `_guidelines/01-workflow-methodology/speed-tiered-workflow.md`.
+`mode: vibe | standard | guarded` in WORLD.md — **this project declares `vibe`**. The mode scales what a session reads (≤40K / ≤90K / ≤160K tokens before the first edit) and what the per-push gate runs — here the gate is the remote `.github/workflows/ci.yml` (i18n parity, lint, typecheck, suite on every push), because this project carries no local pre-push hook by owner decision; `npm run guard:mode` names that gap on every run. Never scaled: security, no fake evidence, revert-broken-output, the decision record, and the ship boundary (critical flows LTR+RTL, full pipeline green). Escalation is automatic on evidence. Detail: `_guidelines/01-workflow-methodology/speed-tiered-workflow.md`.
 → Source: `01-workflow-methodology/speed-tiered-workflow.md`
 
 ---
@@ -356,7 +356,7 @@ Set and enforce budgets at PR/milestone review time (not every edit): LCP < 2.5s
 
 ### Session Bootstrap
 
-**Budget the read before you start** — at `standard` that is ≤90K tokens before the first edit (`_guidelines/01-workflow-methodology/speed-tiered-workflow.md` §The Context Budget). The chain below is a menu, not a checklist: name the 2–4 files THIS task needs.
+**Budget the read before you start** — the declared mode's context cap (`_guidelines/01-workflow-methodology/speed-tiered-workflow.md` §The Context Budget). The chain below is a menu, not a checklist: name the 2–4 files THIS task needs.
 
 1. Read this AGENTS.md — always
 2. Read WORLD.md for product intent guardrails
