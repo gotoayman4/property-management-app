@@ -69,3 +69,6 @@ _skills/
 
 # mirrored from central guidelines repo
 .guidelines-backups/
+
+# One-push/release-week gate override (class: pilot | production) — never committed
+.release-override
