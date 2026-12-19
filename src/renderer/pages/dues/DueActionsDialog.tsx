@@ -15,6 +15,7 @@ import { Box, Button, MenuItem, TextField } from '@mui/material'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import StandardDialog from '../../components/StandardDialog'
+import { toLocalISODate } from '../../utils/dateUtils'
 
 export type DueActionMode = 'settle' | 'waive' | 'opening' | 'edit'
 
@@ -41,7 +42,7 @@ interface DueActionsDialogProps {
   onError: (messageKey: string) => void
 }
 
-const todayISO = (): string => new Date().toISOString().split('T')[0]
+const todayISO = (): string => toLocalISODate(new Date())
 
 export default function DueActionsDialog({
   mode,

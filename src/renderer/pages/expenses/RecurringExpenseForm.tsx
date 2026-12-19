@@ -28,6 +28,7 @@ import { FormField } from '../../components/FormField'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
 import { useCurrencyConversion } from '../../hooks/useCurrencyConversion'
 import { useSnackbar } from '../../hooks/useSnackbar'
+import { toLocalISODate } from '../../utils/dateUtils'
 
 const templateSchema = z.object({
   name: z.string().min(2, 'nameRequired').max(150),
@@ -99,7 +100,7 @@ export function RecurringExpenseForm({
     currency: template?.currency ?? 'JOD',
     frequency: (template?.frequency ?? 'monthly') as TemplateFormValues['frequency'],
     day_of_month: template?.day_of_month ?? 1,
-    start_date: template?.start_date ?? new Date().toISOString().split('T')[0],
+    start_date: template?.start_date ?? toLocalISODate(new Date()),
     end_date: template?.end_date ?? '',
     notes: template?.notes ?? ''
   }

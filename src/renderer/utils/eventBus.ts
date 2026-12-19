@@ -4,7 +4,7 @@
  */
 import { useEffect } from 'react'
 
-export const DATA_CHANGED_EVENT = 'app:data-changed'
+const DATA_CHANGED_EVENT = 'app:data-changed'
 
 export function notifyDataChanged(): void {
   window.dispatchEvent(new CustomEvent(DATA_CHANGED_EVENT))

@@ -4,6 +4,7 @@ import {
   resolveLocaleKey,
   formatNumber
 } from '../services/exportService/exportUtils'
+import { toLocalISODate } from './dateUtils'
 
 /**
  * Shape returned by getLatestRate. Mirrors the exchange_rates row, except for
@@ -44,7 +45,7 @@ export function getLatestRate(db: Database, from: string, to: string): ResolvedR
       currency_from: from,
       currency_to: to,
       rate: 1,
-      effective_date: new Date().toISOString().split('T')[0],
+      effective_date: toLocalISODate(new Date()),
       source: 'identity',
       fetched_at: null,
       inferred_from_reverse: false

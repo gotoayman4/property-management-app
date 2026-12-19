@@ -5,11 +5,8 @@
  */
 import { db } from '../db/database'
 import { createExpense } from '../db/expenseRepository'
-import {
-  getNextDueDate,
-  toLocalISODate,
-  type RecurringScheduleTemplate
-} from '../db/recurringSchedule'
+import { getNextDueDate, type RecurringScheduleTemplate } from '../db/recurringSchedule'
+import { toLocalISODate } from '../utils/dateUtils'
 import { logger } from '../utils/logger'
 
 /** Loads a template and projects it into the pure schedule-math shape. */
@@ -102,10 +99,7 @@ export function evaluateRecurringExpenses(): void {
  * Helper for the evaluator: generate the expense for `dueDate` if it is today-or-earlier
  * AND has not already been actioned.
  */
-export function processDueDateIfReached(
-  template: RecurringScheduleTemplate,
-  dueDate: string
-): void {
+function processDueDateIfReached(template: RecurringScheduleTemplate, dueDate: string): void {
   if (isInstanceActioned(template.id, dueDate)) {
     advanceTemplateCursor(template.id, template, dueDate)
     return

@@ -11,6 +11,7 @@ import { ipcMain, net } from 'electron'
 import { z } from 'zod'
 import { db } from '../db/database'
 import { getLatestRate } from '../utils/currencyHelper'
+import { toLocalISODate } from '../utils/dateUtils'
 
 const rateAddSchema = z.object({
   currency_from: z.string().min(3).max(3),
@@ -153,7 +154,7 @@ export function registerExchangeRateIpcHandlers(): void {
         currency_from: parsed.currency_from,
         currency_to: parsed.currency_to,
         rate,
-        effective_date: new Date().toISOString().split('T')[0],
+        effective_date: toLocalISODate(new Date()),
         source: 'online' as const
       }
     } catch (error: unknown) {

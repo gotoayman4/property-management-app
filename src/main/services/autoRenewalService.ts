@@ -19,14 +19,10 @@
  */
 
 import { Database } from 'better-sqlite3'
-import { addYearsISO } from '../utils/dateUtils'
+import { addYearsISO, toLocalISODate } from '../utils/dateUtils'
 import { logger } from '../utils/logger'
+import { round2 } from '../utils/numberUtils'
 import { resolveTemplateMessage, resolveLanguage } from './notificationEvaluator'
-
-/** Round to 2 decimal places (money). */
-function round2(n: number): number {
-  return Math.round(n * 100) / 100
-}
 
 /** Upper bound on consecutive roll-forwards for a single lapsed contract. */
 const MAX_ITERATIONS = 5
@@ -53,7 +49,7 @@ interface DueAutoRenewRow {
  * @returns The number of contracts that were auto-renewed.
  */
 export function applyDueAutoRenewals(db: Database): number {
-  const today = new Date().toISOString().split('T')[0]
+  const today = toLocalISODate(new Date())
 
   const settings = db.prepare('SELECT app_language FROM settings WHERE id = 1').get() as
     { app_language: string } | undefined

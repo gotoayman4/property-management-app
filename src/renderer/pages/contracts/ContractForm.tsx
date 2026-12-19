@@ -22,6 +22,7 @@ import { FormField } from '../../components/FormField'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { addYear, round2 } from '../../utils/contractDates'
+import { toLocalISODate } from '../../utils/dateUtils'
 import { notifyDataChanged } from '../../utils/eventBus'
 import { AutoRenewSection } from './AutoRenewSection'
 import { ContractIncreaseMode } from './ContractIncreaseMode'
@@ -154,7 +155,7 @@ export function ContractForm({
       }
     : {
         contract_number: '',
-        start_date: new Date().toISOString().split('T')[0],
+        start_date: toLocalISODate(new Date()),
         end_date: '',
         rent_amount: 0,
         currency: 'USD',

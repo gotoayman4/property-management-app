@@ -7,6 +7,7 @@ import { Autorenew as RenewIcon } from '@mui/icons-material'
 import { Alert, Button, FormControlLabel, Switch, Typography } from '@mui/material'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
+import { daysUntil } from '../../utils/dateUtils'
 
 interface ContractRenewalBannerProps {
   status: string
@@ -17,14 +18,6 @@ interface ContractRenewalBannerProps {
   savingAutoRenew: boolean
   onRenew: () => void
   onToggleAutoRenew: (next: boolean) => void
-}
-
-// Whole-day distance from today to an ISO date (negative when already past).
-function daysUntil(isoDate: string): number {
-  const end = new Date(`${isoDate}T00:00:00`)
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return Math.round((end.getTime() - today.getTime()) / 86_400_000)
 }
 
 export function ContractRenewalBanner({

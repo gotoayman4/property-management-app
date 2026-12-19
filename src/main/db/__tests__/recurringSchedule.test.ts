@@ -6,11 +6,11 @@
  * CONSTRAINT: Per AGENTS — normalization/mapping functions require exhaustive parameterized tests.
  */
 import { describe, it, expect } from 'vitest'
+import { toLocalISODate } from '../../utils/dateUtils'
 import {
   getNextDueDate,
   normalizeFrequency,
   shouldMarkEnded,
-  toLocalISODate,
   type RecurringScheduleInputs
 } from '../recurringSchedule'
 

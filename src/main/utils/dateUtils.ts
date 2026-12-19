@@ -30,15 +30,6 @@ export function addDays(d: Date, n: number): string {
 }
 
 /**
- * Add N days to a Date and return a new Date object.
- */
-export function addDaysDate(d: Date, n: number): Date {
-  const r = new Date(d)
-  r.setDate(r.getDate() + n)
-  return r
-}
-
-/**
  * Add N calendar years to a YYYY-MM-DD string, preserving month/day (UTC).
  * INTENT: term-length preservation for auto-renewal — the new term is the same number of years
  *         as the prior term (contracts.contract_term_years), so the end date shifts by whole

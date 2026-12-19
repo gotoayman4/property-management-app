@@ -1,5 +1,6 @@
 import { Database } from 'better-sqlite3'
 import { toLocalISODate } from '../utils/dateUtils'
+import { round2 } from '../utils/numberUtils'
 
 /**
  * @file duesGeneration — materialize a contract's expected rent obligations (rent_dues).
@@ -81,11 +82,6 @@ function addMonthsLocal(anchorISO: string, months: number): string {
 function dayBefore(iso: string): string {
   const d = new Date(iso + 'T00:00:00')
   return toLocalISODate(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1))
-}
-
-/** Round to 2 decimals to avoid floating-point noise on rent amounts. */
-function round2(n: number): number {
-  return Math.round(n * 100) / 100
 }
 
 /**

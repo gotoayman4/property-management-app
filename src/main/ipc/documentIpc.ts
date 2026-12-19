@@ -15,6 +15,7 @@ import { ipcMain, app } from 'electron'
 import { fromBuffer } from 'file-type'
 import { z } from 'zod'
 import { db } from '../db/database'
+import { logger } from '../utils/logger'
 
 const isDev = process.env.NODE_ENV !== 'production'
 
@@ -88,14 +89,17 @@ function getDocumentsDir(): string {
  * CAVEAT: Fallback indicates the stored path is stale (e.g. after a backup restore to a
  *         different machine). A dev-mode warning is emitted so this can be tracked.
  */
-export function resolveFilePath(filePath: string): string {
+function resolveFilePath(filePath: string): string {
   if (filePath && existsSync(filePath)) {
     return filePath
   }
   const fallback = join(getDocumentsDir(), basename(filePath))
   if (existsSync(fallback)) {
     if (isDev) {
-      console.warn(`[documents] resolveFilePath: stale path, using fallback. original=${filePath}`)
+      logger.warn(
+        'documentIpc',
+        `resolveFilePath: stale path, using fallback. original=${filePath}`
+      )
     }
     return fallback
   }

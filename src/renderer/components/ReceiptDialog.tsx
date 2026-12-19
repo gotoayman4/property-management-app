@@ -19,7 +19,8 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Typography
+  Typography,
+  useTheme
 } from '@mui/material'
 import { toPng } from 'html-to-image'
 import React, { useEffect, useRef, useState } from 'react'
@@ -83,6 +84,7 @@ export function ReceiptDialog({
   payment
 }: ReceiptDialogProps): React.ReactElement | null {
   const { t } = useTranslation()
+  const theme = useTheme()
   const isRtl = useDirection()
   const [companySettings, setCompanySettings] = useState<CompanySettings | null>(null)
   const [receiptContext, setReceiptContext] = useState<ReceiptContext | null>(null)
@@ -178,7 +180,7 @@ export function ReceiptDialog({
     try {
       const dataUrl = await toPng(node as HTMLElement, {
         pixelRatio: 2,
-        backgroundColor: '#ffffff',
+        backgroundColor: theme.palette.common.white,
         cacheBust: true
       })
       const fileName = `${payment.receipt_number || `receipt-${payment.id}`}`

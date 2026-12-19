@@ -28,6 +28,7 @@ import GlobalSnackbar from '../../components/GlobalSnackbar'
 import PageHeader from '../../components/PageHeader'
 import StandardTable from '../../components/StandardTable'
 import { useSnackbar } from '../../hooks/useSnackbar'
+import { toLocalISODate } from '../../utils/dateUtils'
 import { numericInputSx } from '../../utils/numericInputSx'
 
 interface ExchangeRateRow {
@@ -52,7 +53,7 @@ export default function ExchangeRateManager(): React.JSX.Element {
   const [fromCurrency, setFromCurrency] = useState('USD')
   const [toCurrency, setToCurrency] = useState('JOD')
   const [rateValue, setRateValue] = useState('')
-  const [effectiveDate, setEffectiveDate] = useState(new Date().toISOString().split('T')[0])
+  const [effectiveDate, setEffectiveDate] = useState(toLocalISODate(new Date()))
   const [note, setNote] = useState('')
   const [fetching, setFetching] = useState(false)
 
@@ -212,7 +213,7 @@ export default function ExchangeRateManager(): React.JSX.Element {
                     label={t('currency.effectiveDate')}
                     value={effectiveDate}
                     onChange={(e) => setEffectiveDate(e.target.value)}
-                    slotProps={{ htmlInput: { max: new Date().toISOString().split('T')[0] } }}
+                    slotProps={{ htmlInput: { max: toLocalISODate(new Date()) } }}
                   />
                 </Grid>
                 <Grid size={{ xs: 12 }}>

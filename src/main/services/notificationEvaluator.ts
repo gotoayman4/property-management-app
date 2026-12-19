@@ -7,6 +7,7 @@
  */
 import { type Database } from 'better-sqlite3'
 import { db } from '../db/database'
+import { toLocalISODate } from '../utils/dateUtils'
 import { type TriggerType } from './notificationTemplates'
 
 export function resolveTemplateMessage(
@@ -69,7 +70,7 @@ export function evaluateNotifications(dbParam?: Database): void {
     // 1. Rent Due / Overdue are driven by rent_dues (real receivables) — NOT the contract
     //    end_date proxy. A per-tenant/contract arrears aggregate (months_overdue,
     //    total_outstanding) feeds the enriched template variables and the arrears_summary blast.
-    const today = new Date().toISOString().split('T')[0]
+    const today = toLocalISODate(new Date())
 
     // DECISION: INSERT OR IGNORE + the UNIQUE idx_notifications_dedup index (migration 033) is the
     //           single dedup mechanism. The previous WHERE NOT EXISTS (... is_read = 0) guard let
@@ -275,7 +276,7 @@ export function evaluateNotifications(dbParam?: Database): void {
     const contractExpDays = settings.reminder_days_before_contract_end || 30
     const contractExpThreshold = new Date()
     contractExpThreshold.setDate(contractExpThreshold.getDate() + contractExpDays)
-    const contractExpStr = contractExpThreshold.toISOString().split('T')[0]
+    const contractExpStr = toLocalISODate(contractExpThreshold)
 
     const expiringContracts = targetDb
       .prepare(
@@ -338,7 +339,7 @@ export function evaluateNotifications(dbParam?: Database): void {
     // 4. Escalation Upcoming
     const escalationThreshold = new Date()
     escalationThreshold.setDate(escalationThreshold.getDate() + 14)
-    const escalationThresholdStr = escalationThreshold.toISOString().split('T')[0]
+    const escalationThresholdStr = toLocalISODate(escalationThreshold)
 
     const upcomingEscalations = targetDb
       .prepare(
@@ -385,7 +386,7 @@ export function evaluateNotifications(dbParam?: Database): void {
     const docDays = settings.reminder_days_before_document_expiry || 30
     const docThreshold = new Date()
     docThreshold.setDate(docThreshold.getDate() + docDays)
-    const docThresholdStr = docThreshold.toISOString().split('T')[0]
+    const docThresholdStr = toLocalISODate(docThreshold)
 
     const expiringDocuments = targetDb
       .prepare(
@@ -426,7 +427,7 @@ export function evaluateNotifications(dbParam?: Database): void {
     const recDays = settings.reminder_days_before_recurring_expense || 3
     const recThreshold = new Date()
     recThreshold.setDate(recThreshold.getDate() + recDays)
-    const recThresholdStr = recThreshold.toISOString().split('T')[0]
+    const recThresholdStr = toLocalISODate(recThreshold)
 
     const activeTemplates = targetDb
       .prepare(

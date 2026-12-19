@@ -103,7 +103,7 @@ const PAYMENT_TYPE_I18N: Record<string, string> = {
  * enum values. This function post-processes the `—`-separated segments and resolves any
  * known translatable tokens to the user's language.
  */
-export function localizeLedgerDescription(description: string, lang: ExportLanguage): string {
+function localizeLedgerDescription(description: string, lang: ExportLanguage): string {
   const segments = description.split(' — ')
   let changed = false
   const resolved = segments.map((seg) => {

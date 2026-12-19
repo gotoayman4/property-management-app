@@ -10,12 +10,10 @@ function detectInitialLanguage(): string {
   try {
     const dir = localStorage.getItem('app-dir')
     if (dir === 'ltr') return 'en'
-    if (dir === 'rtl') return 'ar'
   } catch {
-    /* localStorage unavailable — fall through to navigator/default */
+    /* localStorage unavailable — fall through to Arabic-first default */
   }
-  const navLang = (typeof navigator !== 'undefined' ? navigator.language : '').toLowerCase()
-  return navLang.startsWith('ar') ? 'ar' : 'ar' // Arabic-first product default
+  return 'ar'
 }
 
 i18n.use(initReactI18next).init({

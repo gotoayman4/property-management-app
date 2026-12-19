@@ -22,6 +22,7 @@
  */
 
 import { db } from '../../db/database'
+import { toLocalISODate } from '../../utils/dateUtils'
 import {
   type ReportData,
   type ReportColumn,
@@ -257,7 +258,7 @@ ${chartHtml}
 ${groupsHtml}
 ${consolidatedHtml}
 <footer>
-  <span>${generatedLabel}: ${escapeHtml(new Date().toISOString().split('T')[0])}</span>
+  <span>${generatedLabel}: ${escapeHtml(toLocalISODate(new Date()))}</span>
   <a class="back-to-top" href="#top">${backToTopLabel}</a>
 </footer>
 ${buildScript(scriptLabels)}

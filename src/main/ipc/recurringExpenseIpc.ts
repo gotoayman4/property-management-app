@@ -10,7 +10,6 @@ import {
   getNextDueDate,
   normalizeFrequency,
   shouldMarkEnded,
-  toLocalISODate,
   type RecurringScheduleTemplate
 } from '../db/recurringSchedule'
 import {
@@ -20,6 +19,7 @@ import {
   insertLogRow,
   advanceTemplateCursor
 } from '../services/recurringEvaluator'
+import { toLocalISODate } from '../utils/dateUtils'
 import { logger } from '../utils/logger'
 import {
   templateCreateSchema,

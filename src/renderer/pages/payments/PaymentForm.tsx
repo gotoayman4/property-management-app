@@ -22,6 +22,7 @@ import { FormField } from '../../components/FormField'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
 import { useCurrencyConversion } from '../../hooks/useCurrencyConversion'
 import { useSnackbar } from '../../hooks/useSnackbar'
+import { toLocalISODate } from '../../utils/dateUtils'
 import { notifyDataChanged } from '../../utils/eventBus'
 import { CoveredPeriodPicker } from './components/CoveredPeriodPicker'
 
@@ -123,7 +124,7 @@ export function PaymentForm({ onSuccess, onCancel }: PaymentFormProps): React.Re
     contract_id: null,
     tenant_id: null,
     payment_type: 'rent',
-    payment_date: new Date().toISOString().split('T')[0],
+    payment_date: toLocalISODate(new Date()),
     amount: 0,
     currency: 'JOD',
     payment_method: 'cash',

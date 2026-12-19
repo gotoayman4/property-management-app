@@ -7,7 +7,7 @@
  */
 import { z } from 'zod'
 
-export const FREQUENCY_ENUM = z.enum([
+const FREQUENCY_ENUM = z.enum([
   'daily',
   'weekly',
   'monthly',

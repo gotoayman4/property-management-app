@@ -10,6 +10,7 @@ import {
   computeConsolidatedNote,
   getReportingCurrency
 } from '../utils/currencyHelper'
+import { toLocalISODate } from '../utils/dateUtils'
 import {
   type ReportData,
   type ReportColumn,
@@ -353,13 +354,6 @@ const VACANCY_COLUMNS: ReportColumn[] = [
   { key: 'last_occupied', headerKey: 'reports.col.lastOccupied', type: 'date' },
   { key: 'days_vacant', headerKey: 'reports.col.daysVacant', type: 'number' }
 ]
-
-function toLocalISODate(d: Date): string {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
-}
 
 export function buildVacancyReport(db: Database, filters: ReportFilters): ReportData {
   const today = toLocalISODate(new Date())

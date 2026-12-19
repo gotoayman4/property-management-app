@@ -30,7 +30,7 @@ export interface DashboardSummary {
   consolidatedSummary: ConsolidatedSummary
 }
 
-export function whereCountry(country: string | undefined): {
+function whereCountry(country: string | undefined): {
   clause: string
   params: (string | number)[]
 } {

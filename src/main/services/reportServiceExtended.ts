@@ -10,6 +10,7 @@
 
 import { Database } from 'better-sqlite3'
 import { getReportingCurrency } from '../utils/currencyHelper'
+import { toLocalISODate } from '../utils/dateUtils'
 import {
   type ReportData,
   type ReportColumn,
@@ -222,7 +223,7 @@ const OUTSTANDING_COLUMNS: ReportColumn[] = [
 
 function buildOutstandingBalancesReport(db: Database, filters: ReportFilters): ReportData {
   const params: Record<string, unknown> = {}
-  const today = new Date().toISOString().split('T')[0]
+  const today = toLocalISODate(new Date())
   params.today = today
   const propertyFilter = filters.property_id ? 'AND d.property_id = @property_id' : ''
   if (filters.property_id) params.property_id = filters.property_id
@@ -281,7 +282,7 @@ const CONTRACT_EXPIRY_COLUMNS: ReportColumn[] = [
 
 function buildContractExpiryReport(db: Database, filters: ReportFilters): ReportData {
   const params: Record<string, unknown> = {}
-  const today = new Date().toISOString().split('T')[0]
+  const today = toLocalISODate(new Date())
   params.today = today
   const propertyFilter = filters.property_id ? 'AND pr.id = @property_id' : ''
   if (filters.property_id) params.property_id = filters.property_id
@@ -405,7 +406,7 @@ const DOCUMENT_EXPIRY_COLUMNS: ReportColumn[] = [
 
 function buildDocumentExpiryReport(db: Database, filters: ReportFilters): ReportData {
   const params: Record<string, unknown> = {}
-  const today = new Date().toISOString().split('T')[0]
+  const today = toLocalISODate(new Date())
   params.today = today
   const propertyFilter = filters.property_id ? 'AND pr.id = @property_id' : ''
   if (filters.property_id) params.property_id = filters.property_id
@@ -465,7 +466,7 @@ function buildDuesScheduleReport(db: Database, filters: ReportFilters): ReportDa
   const params: Record<string, unknown> = {}
   // Only periods due today or already overdue are reported — future/upcoming dues are
   // excluded to match the Dues page (simplified view for ordinary users).
-  params.today = new Date().toISOString().split('T')[0]
+  params.today = toLocalISODate(new Date())
   const dueCond = dateRangeClause('d.due_date', filters, params)
   const propertyFilter = filters.property_id ? 'AND d.property_id = @property_id' : ''
   const tenantFilter = filters.tenant_id ? 'AND d.tenant_id = @tenant_id' : ''

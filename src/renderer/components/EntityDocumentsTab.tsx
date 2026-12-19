@@ -12,6 +12,7 @@ import { GridColDef } from '@mui/x-data-grid'
 import React, { useEffect, useState, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSnackbar } from '../hooks/useSnackbar'
+import { daysUntil } from '../utils/dateUtils'
 import DocumentUploadForm from './DocumentUploadForm'
 import GlobalSnackbar from './GlobalSnackbar'
 import StandardTable from './StandardTable'
@@ -38,13 +39,6 @@ interface EntityDocumentsTabProps {
 // (settings.reminder_days_before_document_expiry); the notification evaluator handles
 // the authoritative computation, this badge is a visual aid in the list.
 const EXPIRY_SOON_DAYS = 30
-
-function daysUntil(dateStr: string): number {
-  const target = new Date(dateStr + 'T00:00:00')
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
-}
 
 export default function EntityDocumentsTab({
   entityType,

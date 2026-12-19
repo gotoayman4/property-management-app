@@ -17,6 +17,7 @@
  */
 
 import { Database } from 'better-sqlite3'
+import { toLocalISODate } from '../utils/dateUtils'
 import { logger } from '../utils/logger'
 
 interface DueEscalationRow {
@@ -38,7 +39,7 @@ const EPSILON = 0.01
  * @returns The number of contracts whose rent_amount was updated.
  */
 export function applyDueEscalations(db: Database): number {
-  const today = new Date().toISOString().split('T')[0]
+  const today = toLocalISODate(new Date())
 
   /**
    * For each active variable-escalation contract, find the most recent schedule

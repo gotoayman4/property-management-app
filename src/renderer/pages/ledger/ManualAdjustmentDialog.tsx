@@ -12,6 +12,7 @@ import { Box, Button, TextField } from '@mui/material'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import StandardDialog from '../../components/StandardDialog'
+import { toLocalISODate } from '../../utils/dateUtils'
 import { notifyDataChanged } from '../../utils/eventBus'
 
 interface ManualAdjustmentDialogProps {
@@ -36,7 +37,7 @@ export function ManualAdjustmentDialog({
   const { t } = useTranslation()
   const [description, setDescription] = useState<string>('')
   const [amount, setAmount] = useState<string>('')
-  const [entryDate, setEntryDate] = useState<string>(new Date().toISOString().split('T')[0])
+  const [entryDate, setEntryDate] = useState<string>(toLocalISODate(new Date()))
   const [submitting, setSubmitting] = useState<boolean>(false)
 
   const parsedAmount = Number(amount)

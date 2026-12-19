@@ -11,6 +11,7 @@ import { db } from '../db/database'
 import { generateDuesForContract, regenerateFutureDues } from '../db/duesGeneration'
 import { appendLedgerEntry } from '../db/ledgerService'
 import { createPayment } from '../db/paymentRepository'
+import { toLocalISODate } from '../utils/dateUtils'
 import { logger } from '../utils/logger'
 import {
   contractCreateSchema,
@@ -487,7 +488,7 @@ export function registerContractIpcHandlers(): void {
               property_id: contract.property_id,
               tenant_id: contract.tenant_id,
               payment_type: 'deposit',
-              payment_date: new Date().toISOString().slice(0, 10),
+              payment_date: toLocalISODate(new Date()),
               amount: refundAmt,
               currency: contract.property_currency,
               property_currency: contract.property_currency,
@@ -504,7 +505,7 @@ export function registerContractIpcHandlers(): void {
             referenceId: contract_id,
             debit: forfeit_amount!,
             currency: contract.property_currency,
-            entryDate: new Date().toISOString().slice(0, 10),
+            entryDate: toLocalISODate(new Date()),
             description: `[deposit_forfeiture] ${notes ?? 'Deposit forfeited'}`
           })
         }

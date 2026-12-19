@@ -2,6 +2,7 @@ import { Delete as DeleteIcon, Add as AddIcon } from '@mui/icons-material'
 import { Box, Typography, TextField, IconButton, Button, Grid } from '@mui/material'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
+import { addYear, round2 } from '../../utils/contractDates'
 
 /**
  * INTENT: Editable multi-year rent-escalation grid for FR-CON-09..13.
@@ -26,13 +27,6 @@ interface EscalationScheduleEditorProps {
   contractStartDate: string
   baseRent: number
   currency: string
-}
-
-/** Add 1 year (UTC) to a YYYY-MM-DD date string. */
-function addYear(iso: string): string {
-  const d = new Date(iso + 'T00:00:00Z')
-  d.setUTCFullYear(d.getUTCFullYear() + 1)
-  return d.toISOString().split('T')[0]
 }
 
 export function EscalationScheduleEditor({
@@ -138,8 +132,4 @@ export function EscalationScheduleEditor({
       ))}
     </Box>
   )
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100
 }

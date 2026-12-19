@@ -1,4 +1,5 @@
 import { Database } from 'better-sqlite3'
+import { round2 } from '../utils/numberUtils'
 
 /**
  * INTENT: Pure helpers for multi-year rent escalation (FR-CON-09..13, BR-16/17).
@@ -160,8 +161,4 @@ function addYearsUTC(date: Date, years: number): Date {
 
 function toISODate(date: Date): string {
   return date.toISOString().split('T')[0]
-}
-
-function round2(n: number): number {
-  return Math.round(n * 100) / 100
 }

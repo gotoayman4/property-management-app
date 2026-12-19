@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
 import PageHeader from '../../components/PageHeader'
 import { useSnackbar } from '../../hooks/useSnackbar'
+import { toLocalISODate } from '../../utils/dateUtils'
 import ReportFilterBar from './ReportFilterBar'
 import ReportPreview from './ReportPreview'
 import type { ReportType, ReportData, Property, Tenant } from './reportTypes'
@@ -45,18 +46,16 @@ export default function Reports(): React.ReactElement {
     const now = new Date()
     const year = now.getFullYear()
     const month = now.getMonth()
-    const formatDate = (d: Date): string => d.toISOString().split('T')[0]
-
     if (preset === 'this_month') {
-      setFromDate(formatDate(new Date(year, month, 1)))
-      setToDate(formatDate(new Date(year, month + 1, 0)))
+      setFromDate(toLocalISODate(new Date(year, month, 1)))
+      setToDate(toLocalISODate(new Date(year, month + 1, 0)))
     } else if (preset === 'last_month') {
-      setFromDate(formatDate(new Date(year, month - 1, 1)))
-      setToDate(formatDate(new Date(year, month, 0)))
+      setFromDate(toLocalISODate(new Date(year, month - 1, 1)))
+      setToDate(toLocalISODate(new Date(year, month, 0)))
     } else if (preset === 'this_quarter') {
       const qStart = Math.floor(month / 3) * 3
-      setFromDate(formatDate(new Date(year, qStart, 1)))
-      setToDate(formatDate(new Date(year, qStart + 3, 0)))
+      setFromDate(toLocalISODate(new Date(year, qStart, 1)))
+      setToDate(toLocalISODate(new Date(year, qStart + 3, 0)))
     } else if (preset === 'this_year') {
       setFromDate(`${year}-01-01`)
       setToDate(`${year}-12-31`)

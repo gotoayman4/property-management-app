@@ -22,6 +22,7 @@ import { FormField } from '../../components/FormField'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
 import { useCurrencyConversion } from '../../hooks/useCurrencyConversion'
 import { useSnackbar } from '../../hooks/useSnackbar'
+import { toLocalISODate } from '../../utils/dateUtils'
 import { notifyDataChanged } from '../../utils/eventBus'
 
 /**
@@ -75,7 +76,7 @@ export function ExpenseForm({ onSuccess, onCancel }: ExpenseFormProps): React.Re
   const defaultValues: ExpenseFormValues = {
     property_id: null,
     category_id: 0,
-    expense_date: new Date().toISOString().split('T')[0],
+    expense_date: toLocalISODate(new Date()),
     vendor_name: '',
     amount: 0,
     currency: 'JOD',

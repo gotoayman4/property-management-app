@@ -11,9 +11,7 @@
  *             surfaces this so callers can flip is_active to 0 and stop scheduling.
  * DECISION: All date math is LOCAL (no toISOString UTC drift); see toLocalISODate.
  */
-
-export type RecurringFrequency =
-  'daily' | 'weekly' | 'monthly' | 'quarterly' | 'semi_annual' | 'annual'
+import { toLocalISODate } from '../utils/dateUtils'
 
 export interface RecurringScheduleInputs {
   frequency: string
@@ -26,14 +24,6 @@ export interface RecurringScheduleTemplate extends RecurringScheduleInputs {
   id: number
   is_active: number
   last_generated_date: string | null
-}
-
-/** Format a Date as YYYY-MM-DD using LOCAL calendar fields (avoids UTC day-roll drift). */
-export function toLocalISODate(d: Date): string {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
 }
 
 /** Normalize legacy 'semi-annual' to the canonical 'semi_annual' enum value. */
