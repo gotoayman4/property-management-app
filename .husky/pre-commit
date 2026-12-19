@@ -1,3 +1,6 @@
 npx lint-staged
 npm run check:i18n
 npm run typecheck
+
+# Secret scan on the staged diff (constitution guardrail); no-op until _guidelines/ is synced.
+[ -f _guidelines/global-configs/scripts/scan-secrets.js ] && { node _guidelines/global-configs/scripts/scan-secrets.js || exit 1; }

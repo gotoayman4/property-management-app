@@ -117,6 +117,12 @@ docs/                        # see Documents below
 | `DEVTOOLS.md`                                            | AI tool-config directory inventory and `.gitignore` patterns      |
 | `_guidelines/_index/MASTER_INDEX.md`                     | Task-type routing into the mirrored global guidelines             |
 
+## Maintenance
+
+- Update the opening description when the product's purpose changes (rarely).
+- Keep the Project Structure tree in step with the top-level directories.
+- Commands and rules do **not** live here — see `AGENTS.md`.
+
 ## License
 
 Private — All rights reserved.

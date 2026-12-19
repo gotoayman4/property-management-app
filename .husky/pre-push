@@ -1,0 +1,95 @@
+#!/bin/sh
+# Local CI per-push gate — the declared mode decides how much runs (Tier B of
+# `_guidelines/03-git-and-ci/local-ci-strategy.md`).
+# The mode is read only through the shipped reader; a missing or unreadable mode fails safe to
+# `standard`. Ladder: mode → always → gate → audit → clean-tree. `vibe` runs `gate:fast`;
+# `standard` adds the full suite; `guarded` adds the build. What a mode defers is deferred to the
+# remote `.github/workflows/ci.yml` and the release ship boundary, never skipped.
+# `git push --no-verify` is forbidden in every mode.
+
+set -e
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+MODE=standard
+for reader in "_guidelines/global-configs/scripts/read-mode.js" "scripts/read-mode.js"; do
+  if [ -f "$reader" ]; then
+    MODE=$(node "$reader" 2>/dev/null) || MODE=""
+    [ -n "$MODE" ] || MODE=standard
+    break
+  fi
+done
+echo "pre-push gate: mode=$MODE"
+
+# Release override: one-way escalation, never a cheaper gate.
+RELEASE_CLASS=""
+case "${GS_RELEASE_GATE:-}" in
+  production) RELEASE_CLASS=production ;;
+  pilot|1) RELEASE_CLASS=pilot ;;
+esac
+if [ -z "$RELEASE_CLASS" ] && [ -f .release-override ]; then
+  RELEASE_CLASS=pilot
+  if grep -qi production .release-override; then RELEASE_CLASS=production; fi
+fi
+if [ "$RELEASE_CLASS" = "production" ]; then
+  MODE=guarded
+  echo "pre-push gate: production release override active — running the guarded chain"
+elif [ "$RELEASE_CLASS" = "pilot" ] && [ "$MODE" = "vibe" ]; then
+  MODE=standard
+  echo "pre-push gate: pilot release override active — running the standard chain"
+fi
+
+# A missing required script must not turn an unexecuted check into a green gate.
+has_script() {
+  node -e "const s=(require('./package.json').scripts)||{};process.exit(s[process.argv[1]]?0:1)" "$1" 2>/dev/null
+}
+run_step() {
+  step_script="$1"
+  shift
+  if ! has_script "$step_script"; then
+    echo "pre-push FAIL: required script \"$step_script\" is missing from package.json — wire it before pushing" >&2
+    exit 1
+  fi
+  npm run "$step_script" "$@"
+}
+
+# The always tier runs in EVERY mode; the set is derived from the guards' own `@tier` docblocks.
+if [ -f "_guidelines/global-configs/scripts/check-guard-tiers.js" ]; then
+  node "_guidelines/global-configs/scripts/check-guard-tiers.js" --root . --run-always
+else
+  echo "  (skipped the always tier — _guidelines/ is not synced, so no tier can be derived)"
+fi
+
+if [ "$MODE" = "vibe" ]; then
+  run_step gate:fast
+else
+  run_step lint
+  run_step typecheck
+  run_step check:i18n
+  run_step test
+  if [ "$MODE" = "guarded" ]; then
+    run_step build
+  fi
+fi
+
+# The dependency audit runs through the project wrapper, never a bare `npm audit`.
+run_step audit:gate
+
+# A release push owes a passing receipt for exactly this code.
+if [ -n "$RELEASE_CLASS" ]; then
+  if [ ! -f "_guidelines/global-configs/scripts/check-ship-receipt.js" ]; then
+    echo "pre-push FAIL: a release push needs _guidelines/ synced so the ship receipt can be checked" >&2
+    exit 1
+  fi
+  run_step guard:ship -- --class "$RELEASE_CLASS"
+fi
+
+# Content-based, never stat-based: both diff directions plus the untracked list.
+if ! git diff --quiet HEAD || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+  echo "pre-push FAIL: working tree is dirty after the gate (staged, unstaged, or untracked)" >&2
+  git diff --name-status HEAD >&2
+  git ls-files --others --exclude-standard >&2
+  exit 1
+fi
+
+echo "✓ all pre-push checks passed"
+exit 0

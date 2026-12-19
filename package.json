@@ -34,7 +34,10 @@
     "audit:gate:website": "npm run audit:gate --prefix propmanager-website",
     "docs:census": "node _guidelines/global-configs/scripts/check-doc-census.js .",
     "guard:tiers": "node _guidelines/global-configs/scripts/check-guard-tiers.js .",
-    "guard:mode": "node _guidelines/global-configs/scripts/check-mode-conformance.js ."
+    "guard:mode": "node _guidelines/global-configs/scripts/check-mode-conformance.js .",
+    "guard:ship": "node _guidelines/global-configs/scripts/check-ship-receipt.js .",
+    "gate:fast": "npm run lint && npm run typecheck && npm run check:i18n",
+    "gate:receipt": "node _guidelines/global-configs/scripts/gate-receipt.js"
   },
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",

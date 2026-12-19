@@ -72,3 +72,10 @@ _skills/
 
 # One-push/release-week gate override (class: pilot | production) — never committed
 .release-override
+
+# mirrored from central guidelines repo
+.agents/skills/
+.claude/skills/
+
+# mirrored from central guidelines repo
+CLAUDE.md

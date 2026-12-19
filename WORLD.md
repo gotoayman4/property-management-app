@@ -11,8 +11,15 @@
 ## Speed Mode
 
 - **mode:** `vibe` — `vibe | standard | guarded` per `_guidelines/01-workflow-methodology/speed-tiered-workflow.md`
-- **Set:** 2026-10-28 — declared at the fleet's speed-mode defaulting pass. What this mode actually buys here is the READ budget (≤40K tokens before the first edit), because this project has no local pre-push gate to scale: the owner's standing decision is that the push gate stays the remote `.github/workflows/ci.yml` (i18n parity + lint + typecheck + suite on every push, plus `release.yml` at the ship boundary), so nothing per-push is deferred by declaring `vibe` and nothing is weakened by it either. `npm run guard:mode` reports "no pre-push hook" here on purpose — that is recorded debt the owner chose, not a regression. Revisit when the steady state changes. The mode is a loop-speed setting, not a lifecycle stage: a release never escalates this line.
+- **Set:** 2026-11-02 — the local per-push gate was added (`.husky/pre-push`): `vibe` runs lint + typecheck + i18n parity locally (`gate:fast`), `standard` adds the full suite, `guarded` adds the build, and every mode runs the always tier, `audit:gate` and the clean-tree check. The remote `.github/workflows/ci.yml` and `release.yml` remain the second gate and the ship boundary. What `vibe` buys here is the READ budget (≤40K tokens before the first edit); the mode is a loop-speed setting, not a lifecycle stage, and a release never escalates this line.
 - **Release exit:** runs the full chain on a release override and records its **release class** — `pilot` (live testing, demo, beta) or `production` (final launch) — in the release tag or commit message; this file changes only when the steady state changes.
+
+---
+
+## Capabilities
+
+- **capabilities:** `web-ui, database, bilingual` — keep only what this project IS. Vocabulary: `web-ui` (browser UI), `api` (serves endpoints), `database`, `uploads` (accepts files), `bilingual` (Arabic/RTL + LTR UI); `none` = universal core only.
+- The sync includes an optional constitution module (Design & UX, Frontend/API architecture, Web Security, RTL, Performance) only when a capability it requires is listed. Remove this section and every module loads. Source: `_guidelines/01-workflow-methodology/speed-tiered-workflow.md`.
 
 ---
 
