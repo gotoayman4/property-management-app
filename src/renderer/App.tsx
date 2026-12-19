@@ -2,117 +2,14 @@ import { CacheProvider, Global } from '@emotion/react'
 import { ThemeProvider, CssBaseline } from '@mui/material'
 import React, { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { createHashRouter, RouterProvider, Outlet, Navigate } from 'react-router-dom'
+import { RouterProvider } from 'react-router-dom'
 import AuthGate from './components/AuthGate'
-import Layout from './components/Layout'
 import { AuthProvider } from './contexts/AuthContext'
-import ContractDetail from './pages/contracts/ContractDetail'
-import { ContractList } from './pages/contracts/ContractList'
-import ExchangeRateManager from './pages/currency/ExchangeRateManager'
-import Dashboard from './pages/dashboard/Dashboard'
-import { DuesList } from './pages/dues/DuesList'
-import { ExpenseList } from './pages/expenses/ExpenseList'
-import { RecurringExpenseList } from './pages/expenses/RecurringExpenseList'
-import Ledger from './pages/ledger/Ledger'
-import NotificationCenter from './pages/notifications/NotificationCenter'
-import { PaymentList } from './pages/payments/PaymentList'
-import PropertyDetail from './pages/properties/PropertyDetail'
-import PropertyList from './pages/properties/PropertyList'
-import Reports from './pages/reports/Reports'
-import Settings from './pages/settings/Settings'
-import TenantDetail from './pages/tenants/TenantDetail'
-import { TenantList } from './pages/tenants/TenantList'
+import { router } from './router'
 import { useUiPreferences } from './stores/uiPreferencesStore'
 import { getTheme } from './theme/theme'
 import { cacheLtr, cacheRtl } from './utils/emotionCache'
 import './i18n'
-
-// Layout wrapper for routing
-function AppLayout(): React.JSX.Element {
-  return (
-    <Layout>
-      <Outlet />
-    </Layout>
-  )
-}
-
-// Router configuration using React Router 7 Data Router API (HashRouter for Electron offline loading)
-const router = createHashRouter([
-  {
-    path: '/',
-    element: <AppLayout />,
-    children: [
-      {
-        path: '/',
-        element: <Dashboard />
-      },
-      {
-        path: '/properties',
-        element: <PropertyList />
-      },
-      {
-        path: '/properties/:id',
-        element: <PropertyDetail />
-      },
-      {
-        path: '/tenants',
-        element: <TenantList />
-      },
-      {
-        path: '/tenants/:id',
-        element: <TenantDetail />
-      },
-      {
-        path: '/contracts',
-        element: <ContractList />
-      },
-      {
-        path: '/contracts/:id',
-        element: <ContractDetail />
-      },
-      {
-        path: '/payments',
-        element: <PaymentList />
-      },
-      {
-        path: '/dues',
-        element: <DuesList />
-      },
-      {
-        path: '/expenses',
-        element: <ExpenseList />
-      },
-      {
-        path: '/recurring-expenses',
-        element: <RecurringExpenseList />
-      },
-      {
-        path: '/ledger',
-        element: <Ledger />
-      },
-      {
-        path: '/reports',
-        element: <Reports />
-      },
-      {
-        path: '/settings',
-        element: <Settings />
-      },
-      {
-        path: '/currency',
-        element: <ExchangeRateManager />
-      },
-      {
-        path: '/notifications',
-        element: <NotificationCenter />
-      },
-      {
-        path: '/backup',
-        element: <Navigate to="/settings?section=backup" replace />
-      }
-    ]
-  }
-])
 
 export default function App(): React.JSX.Element {
   const { i18n } = useTranslation()
