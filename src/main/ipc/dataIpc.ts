@@ -1,7 +1,7 @@
-import { join } from 'path'
-import { ipcMain, app } from 'electron'
+import { ipcMain } from 'electron'
 import { db, dbPath } from '../db/database'
 import { createBackup } from '../services/backupService'
+import { resolveConfiguredBackupDir } from '../utils/backupPaths'
 import { logger } from '../utils/logger'
 
 /**
@@ -26,16 +26,6 @@ const PROTECTED_TABLES = [
   'backup_log'
 ]
 
-/** Resolve the backup directory: settings.backup_path → Documents/Backups → fallback. */
-function resolveBackupDir(): string {
-  const settings = db.prepare('SELECT backup_path FROM settings WHERE id = 1').get() as
-    { backup_path: string | null } | undefined
-  if (settings?.backup_path && settings.backup_path.trim().length > 0) {
-    return settings.backup_path.trim()
-  }
-  return join(app.getPath('documents'), 'PropertyManager', 'Backups')
-}
-
 export function registerDataIpcHandlers(): void {
   ipcMain.handle('data:wipeAll', async (_, token: string) => {
     // Double-verify token even though UI already checks — defense in depth.
@@ -45,7 +35,7 @@ export function registerDataIpcHandlers(): void {
 
     try {
       // Create an automatic backup before wiping so the user can restore if needed.
-      const backupDir = resolveBackupDir()
+      const backupDir = resolveConfiguredBackupDir(db)
       createBackup(db, backupDir, 'automatic', dbPath)
 
       // Get all user-data tables (exclude system/sqlite internals and protected tables).

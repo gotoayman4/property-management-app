@@ -13,7 +13,6 @@
 
 import { createHash } from 'crypto'
 import { existsSync, statSync, readFileSync } from 'fs'
-import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import { ipcMain, app, BrowserWindow } from 'electron'
 import { z } from 'zod'
@@ -26,17 +25,8 @@ import {
   pruneOldBackups,
   deleteBackup
 } from '../services/backupService'
+import { resolveConfiguredBackupDir } from '../utils/backupPaths'
 import { logger } from '../utils/logger'
-
-/** Resolve the backup directory: settings.backup_path → Documents/Backups → fallback. */
-function resolveBackupDir(): string {
-  const settings = db.prepare('SELECT backup_path FROM settings WHERE id = 1').get() as
-    { backup_path: string | null } | undefined
-  if (settings?.backup_path && settings.backup_path.trim().length > 0) {
-    return settings.backup_path.trim()
-  }
-  return join(app.getPath('documents'), 'PropertyManager', 'Backups')
-}
 
 export function registerBackupIpcHandlers(): void {
   /**
@@ -46,7 +36,7 @@ export function registerBackupIpcHandlers(): void {
    */
   ipcMain.handle('backup:create', async () => {
     try {
-      const backupDir = resolveBackupDir()
+      const backupDir = resolveConfiguredBackupDir(db)
       const result = createBackup(db, backupDir, 'manual', dbPath, undefined, 'full')
 
       // On success, prune old backups per retention limit
@@ -71,7 +61,7 @@ export function registerBackupIpcHandlers(): void {
    */
   ipcMain.handle('backup:createDatabaseOnly', async () => {
     try {
-      const backupDir = resolveBackupDir()
+      const backupDir = resolveConfiguredBackupDir(db)
       const result = createBackup(db, backupDir, 'manual', dbPath, undefined, 'database-only')
 
       if (result.success) {
@@ -189,7 +179,7 @@ export function registerBackupIpcHandlers(): void {
       }
 
       // Phase 2: perform restore
-      const backupDir = resolveBackupDir()
+      const backupDir = resolveConfiguredBackupDir(db)
       const result = restoreFromBackup(db, targetBackupId, backupDir, dbPath)
 
       if (result.success) {

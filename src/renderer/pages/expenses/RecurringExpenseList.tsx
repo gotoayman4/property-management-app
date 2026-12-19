@@ -24,6 +24,7 @@ import PageHeader from '../../components/PageHeader'
 import StandardDialog from '../../components/StandardDialog'
 import StandardTable from '../../components/StandardTable'
 import { useSnackbar } from '../../hooks/useSnackbar'
+import { toLocalISODate } from '../../utils/dateUtils'
 import { getNumberLocale } from '../../utils/formatUtils'
 import PendingRecurringInstances from './PendingRecurringInstances'
 import { RecurringExpenseForm } from './RecurringExpenseForm'
@@ -56,14 +57,6 @@ const FREQUENCY_KEYS: Record<string, string> = {
   quarterly: 'contract.quarterly',
   semi_annual: 'contract.semiAnnual',
   annual: 'contract.annual'
-}
-
-function todayISO(): string {
-  const d = new Date()
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
 }
 
 export function RecurringExpenseList(): React.ReactElement {
@@ -132,7 +125,7 @@ export function RecurringExpenseList(): React.ReactElement {
         frequency: template.frequency,
         day_of_month: template.day_of_month,
         start_date: template.start_date,
-        end_date: todayISO(),
+        end_date: toLocalISODate(new Date()),
         vendor_name: template.vendor_name,
         notes: template.notes
       })
@@ -146,7 +139,7 @@ export function RecurringExpenseList(): React.ReactElement {
   const getStatus = (
     template: RecurringTemplate
   ): { label: string; color: 'success' | 'warning' | 'default' } => {
-    const today = todayISO()
+    const today = toLocalISODate(new Date())
     if (template.end_date && template.end_date < today) {
       return { label: t('recurringExpense.statusEnded'), color: 'default' }
     }
@@ -155,7 +148,8 @@ export function RecurringExpenseList(): React.ReactElement {
   }
 
   const isEnded = (template: RecurringTemplate): boolean =>
-    !template.is_active || (template.end_date !== null && template.end_date < todayISO())
+    !template.is_active ||
+    (template.end_date !== null && template.end_date < toLocalISODate(new Date()))
 
   const activeTemplates = templates.filter((t) => t.is_active && !isEnded(t))
   const displayTemplates = tab === 0 ? templates : activeTemplates

@@ -42,8 +42,6 @@ interface DueActionsDialogProps {
   onError: (messageKey: string) => void
 }
 
-const todayISO = (): string => toLocalISODate(new Date())
-
 export default function DueActionsDialog({
   mode,
   open,
@@ -58,7 +56,7 @@ export default function DueActionsDialog({
   const { t } = useTranslation()
   const [note, setNote] = useState(editSeed?.note ?? '')
   const [amount, setAmount] = useState(editSeed ? String(editSeed.amount) : '')
-  const [asOfDate, setAsOfDate] = useState(editSeed?.as_of_date ?? todayISO())
+  const [asOfDate, setAsOfDate] = useState(editSeed?.as_of_date ?? toLocalISODate(new Date()))
   const [selectedContract, setSelectedContract] = useState<number | ''>(contractId ?? '')
   const [contracts, setContracts] = useState<ContractOption[]>([])
   const [submitting, setSubmitting] = useState(false)

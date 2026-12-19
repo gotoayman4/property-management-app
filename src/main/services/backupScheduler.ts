@@ -14,10 +14,9 @@
  *           once during app ready and stopped on app quit.
  */
 
-import { join } from 'path'
 import { Database } from 'better-sqlite3'
-import { app } from 'electron'
 import { dbPath } from '../db/database'
+import { resolveBackupDir } from '../utils/backupPaths'
 import { createBackup, pruneOldBackups } from './backupService'
 
 interface ScheduleSettings {
@@ -92,10 +91,6 @@ function shouldRunFull(settings: ScheduleSettings): boolean {
   }
 
   return false
-}
-
-function resolveBackupDir(backupPath: string | null): string {
-  return backupPath?.trim() || join(app.getPath('documents'), 'PropertyManager', 'Backups')
 }
 
 function tick(db: Database): void {
