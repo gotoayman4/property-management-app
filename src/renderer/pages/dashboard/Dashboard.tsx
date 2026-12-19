@@ -2,47 +2,22 @@ import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet'
 import AddIcon from '@mui/icons-material/Add'
 import ApartmentRoundedIcon from '@mui/icons-material/ApartmentRounded'
 import AssignmentRoundedIcon from '@mui/icons-material/AssignmentRounded'
-import AutorenewIcon from '@mui/icons-material/Autorenew'
 import BusinessIcon from '@mui/icons-material/Business'
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlineOutlined'
-import EventAvailableIcon from '@mui/icons-material/EventAvailable'
 import GroupsRoundedIcon from '@mui/icons-material/GroupsRounded'
-import WarningAmberIcon from '@mui/icons-material/WarningAmber'
-import {
-  Alert,
-  Box,
-  Card,
-  CardContent,
-  Grid,
-  Typography,
-  Button,
-  Stack,
-  Tabs,
-  Tab
-} from '@mui/material'
+import { Alert, Box, Grid, Typography, Button, Tabs, Tab } from '@mui/material'
 import React, { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { OccupiedDonut, TrendChart } from '../../components/dashboardCharts'
+import { OccupiedDonut } from '../../components/dashboardCharts'
 import DashboardWidget from '../../components/DashboardWidget'
 import FinancialSummaryCard from '../../components/FinancialSummaryCard'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
 import PageHeader from '../../components/PageHeader'
-import StandardTable from '../../components/StandardTable'
 import StatCard from '../../components/StatCard'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { useUiPreferences } from '../../stores/uiPreferencesStore'
 import { getLocalizedCountryName } from '../../utils/countryUtils'
 import { useDataChangedListener } from '../../utils/eventBus'
-import {
-  upcomingDueCols,
-  overdueCols,
-  recurringCols,
-  docCols,
-  recentPaymentCols,
-  recentExpenseCols,
-  recentActivityCols
-} from './dashboardColumns'
 import type {
   DashboardSummary,
   CurrencyFinancialRow,
@@ -55,6 +30,7 @@ import type {
   RecentExpenseRow,
   CountryOption
 } from './dashboardTypes'
+import { DashboardWidgetsGrid } from './DashboardWidgetsGrid'
 
 export default function Dashboard(): React.JSX.Element {
   const { t, i18n } = useTranslation()
@@ -252,176 +228,20 @@ export default function Dashboard(): React.JSX.Element {
           </Grid>
         )}
       </Grid>
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        {!isHidden('upcoming-due') && (
-          <Grid size={{ xs: 12, md: 6 }}>
-            <DashboardWidget widgetId="upcoming-due" showUndoSnackbar={showInfoWithAction}>
-              <Stack direction="row" spacing={1} sx={{ mb: 1.5, alignItems: 'center' }}>
-                <EventAvailableIcon color="primary" fontSize="small" />
-                <Typography variant="h5" sx={{ fontWeight: 600 }}>
-                  {t('dashboard.upcomingDue')}
-                </Typography>
-              </Stack>
-              <StandardTable
-                columns={upcomingDueCols(t)}
-                rows={upcomingDue}
-                loading={loading}
-                emptyMessage={t('dashboard.noUpcomingDue')}
-                pageSize={5}
-                pageSizeOptions={[5]}
-                tableId="dashboard-upcoming-due"
-              />
-            </DashboardWidget>
-          </Grid>
-        )}
-        {!isHidden('overdue-payments') && (
-          <Grid size={{ xs: 12, md: 6 }}>
-            <DashboardWidget widgetId="overdue-payments" showUndoSnackbar={showInfoWithAction}>
-              <Stack direction="row" spacing={1} sx={{ mb: 1.5, alignItems: 'center' }}>
-                <ErrorOutlineIcon color="error" fontSize="small" />
-                <Typography variant="h5" sx={{ fontWeight: 600 }}>
-                  {t('dashboard.overdue')}
-                </Typography>
-              </Stack>
-              <StandardTable
-                columns={overdueCols(t)}
-                rows={overdue}
-                loading={loading}
-                emptyMessage={t('dashboard.noOverdue')}
-                pageSize={5}
-                pageSizeOptions={[5]}
-                tableId="dashboard-overdue"
-              />
-            </DashboardWidget>
-          </Grid>
-        )}
-      </Grid>
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        {!isHidden('upcoming-recurring') && (
-          <Grid size={{ xs: 12, md: 6 }}>
-            <DashboardWidget widgetId="upcoming-recurring" showUndoSnackbar={showInfoWithAction}>
-              <Stack direction="row" spacing={1} sx={{ mb: 1.5, alignItems: 'center' }}>
-                <AutorenewIcon color="warning" fontSize="small" />
-                <Typography variant="h5" sx={{ fontWeight: 600 }}>
-                  {t('dashboard.upcomingRecurring')}
-                </Typography>
-              </Stack>
-              <StandardTable
-                columns={recurringCols(t)}
-                rows={upcomingRecurring}
-                loading={loading}
-                emptyMessage={t('dashboard.noUpcomingRecurring')}
-                pageSize={5}
-                pageSizeOptions={[5]}
-                tableId="dashboard-upcoming-recurring"
-              />
-            </DashboardWidget>
-          </Grid>
-        )}
-        {!isHidden('expiring-documents') && (
-          <Grid size={{ xs: 12, md: 6 }}>
-            <DashboardWidget widgetId="expiring-documents" showUndoSnackbar={showInfoWithAction}>
-              <Stack direction="row" spacing={1} sx={{ mb: 1.5, alignItems: 'center' }}>
-                <WarningAmberIcon color="warning" fontSize="small" />
-                <Typography variant="h5" sx={{ fontWeight: 600 }}>
-                  {t('dashboard.expiringDocuments')}
-                </Typography>
-              </Stack>
-              <StandardTable
-                columns={docCols(t)}
-                rows={expiringDocs}
-                loading={loading}
-                emptyMessage={t('dashboard.noExpiringDocuments')}
-                pageSize={5}
-                pageSizeOptions={[5]}
-                tableId="dashboard-expiring-docs"
-              />
-            </DashboardWidget>
-          </Grid>
-        )}
-      </Grid>
-      <Grid container spacing={3}>
-        {!isHidden('income-expense-trend') && (
-          <Grid size={{ xs: 12, md: 6 }}>
-            <DashboardWidget widgetId="income-expense-trend" showUndoSnackbar={showInfoWithAction}>
-              <Typography variant="h5" sx={{ mb: 1, fontWeight: 600 }}>
-                {t('dashboard.incomeExpenseTrend')}
-              </Typography>
-              <Card>
-                <CardContent>
-                  {loading ? (
-                    <Typography variant="body2" color="text.secondary">
-                      {t('common.loading')}
-                    </Typography>
-                  ) : trends ? (
-                    <TrendChart trends={trends} t={t} />
-                  ) : (
-                    <Typography variant="body2" color="text.secondary">
-                      {t('common.noData')}
-                    </Typography>
-                  )}
-                </CardContent>
-              </Card>
-            </DashboardWidget>
-          </Grid>
-        )}
-        {!isHidden('recent-payments') && (
-          <Grid size={{ xs: 12, md: 6 }}>
-            <DashboardWidget widgetId="recent-payments" showUndoSnackbar={showInfoWithAction}>
-              <Typography variant="h5" sx={{ mb: 1, fontWeight: 600 }}>
-                {t('dashboard.recentPayments')}
-              </Typography>
-              <StandardTable
-                columns={recentPaymentCols(t)}
-                rows={recentPayments}
-                loading={loading}
-                emptyMessage={t('dashboard.noPayments')}
-                pageSize={5}
-                pageSizeOptions={[5]}
-                tableId="dashboard-recent-payments"
-              />
-            </DashboardWidget>
-          </Grid>
-        )}
-      </Grid>
-      <Grid container spacing={3} sx={{ mt: 0 }}>
-        {!isHidden('recent-expenses') && (
-          <Grid size={{ xs: 12, md: 6 }}>
-            <DashboardWidget widgetId="recent-expenses" showUndoSnackbar={showInfoWithAction}>
-              <Typography variant="h5" sx={{ mb: 1, fontWeight: 600 }}>
-                {t('dashboard.recentExpenses')}
-              </Typography>
-              <StandardTable
-                columns={recentExpenseCols(t)}
-                rows={recentExpenses}
-                loading={loading}
-                emptyMessage={t('dashboard.noExpenses')}
-                pageSize={5}
-                pageSizeOptions={[5]}
-                tableId="dashboard-recent-expenses"
-              />
-            </DashboardWidget>
-          </Grid>
-        )}
-        {!isHidden('recent-activities') && (
-          <Grid size={{ xs: 12, md: 6 }}>
-            <DashboardWidget widgetId="recent-activities" showUndoSnackbar={showInfoWithAction}>
-              <Typography variant="h5" sx={{ mb: 1, fontWeight: 600 }}>
-                {t('dashboard.recentActivities')}
-              </Typography>
-              <StandardTable
-                columns={recentActivityCols(t)}
-                rows={recentActivities}
-                loading={loading}
-                emptyMessage={t('dashboard.noRecentActivities')}
-                pageSize={5}
-                pageSizeOptions={[5]}
-                tableId="dashboard-recent-activities"
-              />
-            </DashboardWidget>
-          </Grid>
-        )}
-      </Grid>
+      <DashboardWidgetsGrid
+        t={t}
+        loading={loading}
+        isHidden={isHidden}
+        showInfoWithAction={showInfoWithAction}
+        upcomingDue={upcomingDue}
+        overdue={overdue}
+        upcomingRecurring={upcomingRecurring}
+        expiringDocs={expiringDocs}
+        trends={trends}
+        recentPayments={recentPayments}
+        recentExpenses={recentExpenses}
+        recentActivities={recentActivities}
+      />
       <GlobalSnackbar state={snack} onClose={hideSnackbar} />
     </Box>
   )

@@ -6,44 +6,27 @@
  * DECISION: Standalone component that manages its own data loading so it works
  *           identically regardless of which parent renders it.
  */
-import CheckCircleIcon from '@mui/icons-material/CheckCircle'
-import EditIcon from '@mui/icons-material/Edit'
-import RemoveCircleIcon from '@mui/icons-material/RemoveCircle'
 import {
   Box,
   Button,
-  Card,
-  CardContent,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
   FormControl,
   FormHelperText,
-  Grid,
-  IconButton,
   InputLabel,
   MenuItem,
   Select,
-  TextField,
-  Tooltip,
   Typography
 } from '@mui/material'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { worldCountries, type WorldCountry } from '../data/worldCountries'
 import { useDirection } from '../hooks/useDirection'
-import { getLocalizedCountryName } from '../utils/countryUtils'
 import ConfirmDialog from './ConfirmDialog'
 import { CountryFormCard } from './CountryFormCard'
-
-interface CountryRow {
-  id: number
-  code: string
-  name: string
-  default_currency: string
-  is_active: number
-}
+import { CountryManagerRow, type CountryEditDraft, type CountryRow } from './CountryManagerRow'
 
 interface CountryManagerDialogProps {
   open: boolean
@@ -86,11 +69,7 @@ export default function CountryManagerDialog({
   )
 
   // Edit state — null means no country being edited; holds { id, name, default_currency }
-  const [editingId, setEditingId] = useState<{
-    id: number
-    name: string
-    default_currency: string
-  } | null>(null)
+  const [editingId, setEditingId] = useState<CountryEditDraft | null>(null)
 
   // Delete confirmation
   const [deletingCode, setDeletingCode] = useState<string | null>(null)
@@ -238,137 +217,29 @@ export default function CountryManagerDialog({
                 </Typography>
               ) : (
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  {countries.map((c) => {
-                    const isDefault = c.code === defaultCountry
-                    const isEditing = editingId?.id === c.id
-                    return (
-                      <Card
-                        key={c.id}
-                        variant="outlined"
-                        sx={{
-                          opacity: c.is_active ? 1 : 0.55,
-                          borderColor: isDefault ? 'primary.main' : undefined
-                        }}
-                      >
-                        <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-                          <Grid container spacing={1} sx={{ alignItems: 'center' }}>
-                            {/* Code + default badge */}
-                            <Grid size={{ xs: 12, sm: 2 }}>
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                                  {c.code}
-                                </Typography>
-                                {isDefault && (
-                                  <Tooltip title={t('countries.defaultCountryLabel')}>
-                                    <CheckCircleIcon color="primary" fontSize="small" />
-                                  </Tooltip>
-                                )}
-                              </Box>
-                            </Grid>
-
-                            {/* Name */}
-                            <Grid size={{ xs: 12, sm: 4 }}>
-                              {isEditing ? (
-                                <TextField
-                                  fullWidth
-                                  size="small"
-                                  value={editingId.name}
-                                  onChange={(e) =>
-                                    setEditingId({ ...editingId, name: e.target.value })
-                                  }
-                                  label={t('countries.name')}
-                                />
-                              ) : (
-                                <Typography variant="body2">
-                                  {getLocalizedCountryName(c.code, i18n.language, c.name)}
-                                </Typography>
-                              )}
-                            </Grid>
-
-                            {/* Default Currency */}
-                            <Grid size={{ xs: 12, sm: 3 }}>
-                              {isEditing ? (
-                                <TextField
-                                  fullWidth
-                                  size="small"
-                                  value={editingId.default_currency}
-                                  onChange={(e) =>
-                                    setEditingId({ ...editingId, default_currency: e.target.value })
-                                  }
-                                  label={t('countries.defaultCurrency')}
-                                />
-                              ) : (
-                                <Typography variant="body2" color="text.secondary">
-                                  {c.default_currency}
-                                </Typography>
-                              )}
-                            </Grid>
-
-                            {/* Active badge */}
-                            <Grid size={{ xs: 6, sm: 1.5 }}>
-                              <Typography
-                                variant="caption"
-                                color={c.is_active ? 'success.main' : 'text.disabled'}
-                              >
-                                {c.is_active ? t('countries.active') : t('countries.inactive')}
-                              </Typography>
-                            </Grid>
-
-                            {/* Actions */}
-                            <Grid
-                              size={{ xs: 6, sm: 1.5 }}
-                              sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}
-                            >
-                              {isEditing ? (
-                                <>
-                                  <Button size="small" variant="contained" onClick={handleEditSave}>
-                                    {t('common.save')}
-                                  </Button>
-                                  <Button size="small" onClick={() => setEditingId(null)}>
-                                    {t('common.cancel')}
-                                  </Button>
-                                </>
-                              ) : (
-                                <>
-                                  <Tooltip title={t('common.edit')}>
-                                    <IconButton
-                                      size="small"
-                                      color="primary"
-                                      aria-label={t('common.edit')}
-                                      onClick={() =>
-                                        setEditingId({
-                                          id: c.id,
-                                          name: c.name,
-                                          default_currency: c.default_currency
-                                        })
-                                      }
-                                    >
-                                      <EditIcon fontSize="small" />
-                                    </IconButton>
-                                  </Tooltip>
-                                  {c.is_active ? (
-                                    <Tooltip title={t('common.deactivate')}>
-                                      <IconButton
-                                        size="small"
-                                        color="error"
-                                        aria-label={t('common.deactivate')}
-                                        onClick={() => {
-                                          setDeletingCode(c.code)
-                                          setDeleteBlocked(false)
-                                        }}
-                                      >
-                                        <RemoveCircleIcon fontSize="small" />
-                                      </IconButton>
-                                    </Tooltip>
-                                  ) : null}
-                                </>
-                              )}
-                            </Grid>
-                          </Grid>
-                        </CardContent>
-                      </Card>
-                    )
-                  })}
+                  {countries.map((c) => (
+                    <CountryManagerRow
+                      key={c.id}
+                      country={c}
+                      isDefault={c.code === defaultCountry}
+                      editing={editingId?.id === c.id ? editingId : null}
+                      onEditDraftChange={setEditingId}
+                      onStartEdit={(country) =>
+                        setEditingId({
+                          id: country.id,
+                          name: country.name,
+                          default_currency: country.default_currency
+                        })
+                      }
+                      onSaveEdit={handleEditSave}
+                      onCancelEdit={() => setEditingId(null)}
+                      onDeactivate={(code) => {
+                        setDeletingCode(code)
+                        setDeleteBlocked(false)
+                      }}
+                      onDeactivateReset={() => setDeleteBlocked(false)}
+                    />
+                  ))}{' '}
                 </Box>
               )}
 

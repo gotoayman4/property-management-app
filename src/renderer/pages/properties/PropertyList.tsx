@@ -30,28 +30,7 @@ import { useFetch } from '../../hooks/useFetch'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { getLocalizedCountryName } from '../../utils/countryUtils'
 import PropertyForm from './PropertyForm'
-
-interface Property {
-  id: number
-  code: string
-  name: string
-  type: 'apartment' | 'shop'
-  country: string
-  currency: string
-  address?: string
-  area_sqm?: number
-  status: 'vacant' | 'rented' | 'maintenance'
-  monthly_rent_default: number
-  notes?: string
-}
-
-interface Country {
-  id: number
-  code: string
-  name: string
-  default_currency: string
-  is_active: number
-}
+import type { Country, Property } from './propertyTypes'
 
 export default function PropertyList(): React.JSX.Element {
   const { t, i18n } = useTranslation()

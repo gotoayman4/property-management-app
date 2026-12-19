@@ -12,19 +12,7 @@
 
 import BackupIcon from '@mui/icons-material/Backup'
 import RestoreIcon from '@mui/icons-material/RestorePage'
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  TextField,
-  Tooltip,
-  Typography
-} from '@mui/material'
+import { Box, Button, CircularProgress, Tooltip } from '@mui/material'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import BackupSettingsCard from '../../components/BackupSettingsCard'
@@ -35,6 +23,11 @@ import StandardTable from '../../components/StandardTable'
 import { useDirection } from '../../hooks/useDirection'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { resolveIpcError } from '../../utils/errorMessages'
+import {
+  RestartPromptDialog,
+  RestoreConfirmDialog,
+  VerifyResultDialog
+} from './BackupActionDialogs'
 import { BackupRow, getBackupColumns } from './backupColumns'
 import SelectBackupDialog from './SelectBackupDialog'
 
@@ -338,90 +331,31 @@ export default function BackupPage(): React.ReactElement {
         onBrowseFile={handleBrowseFile}
       />
 
-      {/* Restore confirmation dialog — FR-BAK-05 double confirmation */}
-      <Dialog
+      <RestoreConfirmDialog
         open={restoreDialogOpen}
-        onClose={() => !restoring && setRestoreDialogOpen(false)}
-        dir={isRtl ? 'rtl' : 'ltr'}
-      >
-        <DialogTitle>{t('backup.restoreConfirmTitle')}</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            {t('backup.restoreConfirmBody', {
-              date: selectedBackup?.created_at ?? '',
-              type: selectedBackup
-                ? t(`backup.type.${selectedBackup.backup_type}`, selectedBackup.backup_type)
-                : ''
-            })}
-          </Typography>
-          <Alert severity="warning" sx={{ mb: 2 }}>
-            {t('backup.restoreWarning')}
-          </Alert>
-          {selectedBackup?.backup_content === 'database-only' && (
-            <Alert severity="info" sx={{ mb: 2 }}>
-              {t('backup.restoreDatabaseOnlyNote')}
-            </Alert>
-          )}
-          <TextField
-            fullWidth
-            label={t('backup.restoreTypeConfirm')}
-            value={restoreConfirmText}
-            onChange={(e) => setRestoreConfirmText(e.target.value)}
-            placeholder={t('backup.restoreConfirmPlaceholder')}
-            slotProps={{ htmlInput: { dir: 'ltr' } }}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setRestoreDialogOpen(false)} disabled={restoring}>
-            {t('common.cancel')}
-          </Button>
-          <Button
-            variant="contained"
-            color="warning"
-            onClick={handleRestore}
-            disabled={restoreConfirmText.toLowerCase() !== 'confirm' || restoring}
-          >
-            {restoring ? <CircularProgress size={18} color="inherit" /> : t('backup.restoreButton')}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        isRtl={isRtl}
+        selectedBackup={selectedBackup}
+        confirmText={restoreConfirmText}
+        onConfirmTextChange={setRestoreConfirmText}
+        restoring={restoring}
+        onClose={() => setRestoreDialogOpen(false)}
+        onConfirm={handleRestore}
+      />
 
-      {/* Verification result dialog */}
-      <Dialog
+      <VerifyResultDialog
         open={verifyResult.open}
+        isRtl={isRtl}
+        valid={verifyResult.valid}
+        error={verifyResult.error}
         onClose={() => setVerifyResult((prev) => ({ ...prev, open: false }))}
-        dir={isRtl ? 'rtl' : 'ltr'}
-      >
-        <DialogTitle>{t('backup.verifyResult')}</DialogTitle>
-        <DialogContent>
-          <Alert severity={verifyResult.valid ? 'success' : 'error'}>
-            {verifyResult.valid
-              ? t('backup.verifySuccess')
-              : verifyResult.error || t('backup.verifyFailed')}
-          </Alert>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setVerifyResult((prev) => ({ ...prev, open: false }))}>
-            {t('common.ok')}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      />
 
-      {/* Post-restore restart prompt (FR-BAK-05) */}
-      <Dialog open={restartDialogOpen} dir={isRtl ? 'rtl' : 'ltr'}>
-        <DialogTitle>{t('backup.restoreRestartTitle')}</DialogTitle>
-        <DialogContent>
-          <Alert severity="success">{t('backup.restoreRestartBody')}</Alert>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setRestartDialogOpen(false)}>
-            {t('backup.restoreRestartLater')}
-          </Button>
-          <Button variant="contained" color="warning" onClick={handleRestartNow}>
-            {t('backup.restoreRestartButton')}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <RestartPromptDialog
+        open={restartDialogOpen}
+        isRtl={isRtl}
+        onLater={() => setRestartDialogOpen(false)}
+        onRestartNow={handleRestartNow}
+      />
 
       {/* Per-row delete confirmation — shared ConfirmDialog idiom (PropertyList/ContractList). */}
       <ConfirmDialog

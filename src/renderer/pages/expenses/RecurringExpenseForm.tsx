@@ -20,7 +20,6 @@ import {
 import React, { useEffect, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 import { AmountField } from '../../components/AmountField'
 import { CurrencyInput } from '../../components/CurrencyInput'
 import ExpenseCategoryManagerDialog from '../../components/ExpenseCategoryManagerDialog'
@@ -29,34 +28,13 @@ import GlobalSnackbar from '../../components/GlobalSnackbar'
 import { useCurrencyConversion } from '../../hooks/useCurrencyConversion'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { toLocalISODate } from '../../utils/dateUtils'
-
-const templateSchema = z.object({
-  name: z.string().min(2, 'nameRequired').max(150),
-  property_id: z.number().int().positive().optional().nullable(),
-  category_id: z.number().int().positive('categoryRequired'),
-  vendor_name: z.string().optional().nullable(),
-  amount: z.number().positive('amountRequired'),
-  currency: z.string().min(3).max(3),
-  frequency: z.enum(['daily', 'weekly', 'monthly', 'quarterly', 'semi_annual', 'annual']),
-  day_of_month: z.number().int().min(1).max(28),
-  start_date: z.string().min(1, 'startDateRequired'),
-  end_date: z.string().optional().nullable(),
-  notes: z.string().optional().nullable()
-})
-
-type TemplateFormValues = z.infer<typeof templateSchema>
-
-interface Property {
-  id: number
-  code: string
-  name: string
-  currency: string
-}
-interface Category {
-  id: number
-  name_key: string
-  is_default: number
-}
+import {
+  FREQUENCY_OPTIONS,
+  templateSchema,
+  type Category,
+  type Property,
+  type TemplateFormValues
+} from './recurringExpenseFormSchema'
 
 interface RecurringExpenseFormProps {
   template?: {
@@ -189,16 +167,6 @@ export function RecurringExpenseForm({
       else showError('common.saveError')
     }
   }
-
-  // FR-REC-02: daily and weekly are now first-class frequencies.
-  const frequencyOptions: Array<{ value: string; labelKey: string }> = [
-    { value: 'daily', labelKey: 'recurringExpense.frequencyDaily' },
-    { value: 'weekly', labelKey: 'recurringExpense.frequencyWeekly' },
-    { value: 'monthly', labelKey: 'contract.monthly' },
-    { value: 'quarterly', labelKey: 'contract.quarterly' },
-    { value: 'semi_annual', labelKey: 'contract.semiAnnual' },
-    { value: 'annual', labelKey: 'contract.annual' }
-  ]
 
   return (
     <>
@@ -337,7 +305,7 @@ export function RecurringExpenseForm({
                     value={field.value}
                     onChange={(e) => field.onChange(e.target.value)}
                   >
-                    {frequencyOptions.map((opt) => (
+                    {FREQUENCY_OPTIONS.map((opt) => (
                       <MenuItem key={opt.value} value={opt.value}>
                         {t(opt.labelKey)}
                       </MenuItem>

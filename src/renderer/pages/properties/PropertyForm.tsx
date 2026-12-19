@@ -25,28 +25,7 @@ import StandardDialog from '../../components/StandardDialog'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { getLocalizedCountryName } from '../../utils/countryUtils'
 import { notifyDataChanged } from '../../utils/eventBus'
-
-interface Property {
-  id: number
-  code: string
-  name: string
-  type: 'apartment' | 'shop'
-  country: string
-  currency: string
-  address?: string | null
-  area_sqm?: number | null
-  status: 'vacant' | 'rented' | 'maintenance'
-  monthly_rent_default: number
-  notes?: string | null
-}
-
-interface Country {
-  id: number
-  code: string
-  name: string
-  default_currency: string
-  is_active: number
-}
+import type { Country, Property } from './propertyTypes'
 
 const propertySchema = z.object({
   code: z

@@ -35,6 +35,7 @@ import {
 } from './contractRenewalSchema'
 import { EscalationScheduleEditor, type EscalationRow } from './EscalationScheduleEditor'
 import { RenewalIncrementPanel } from './RenewalIncrementPanel'
+import { buildRenewalPayload } from './renewalPayload'
 
 /**
  * INTENT: Renew an existing contract in place — extends the term, optionally changes the rent
@@ -147,38 +148,13 @@ export function ContractRenewalForm({
   }, [increaseMode, startDate])
 
   const onSubmit = async (data: RenewalFormOutput): Promise<void> => {
-    // Append the one-time adjustment description (if any) to the renewal notes.
-    const combinedNotes = [data.notes?.trim() || '', oneTimeDescription || '']
-      .filter(Boolean)
-      .join(' — ')
-    const payload = {
-      contract_id: sourceContract.id,
-      new_start_date: data.new_start_date,
-      new_end_date: data.new_end_date,
-      rent_amount: data.rent_amount,
-      security_deposit: data.security_deposit,
-      has_variable_escalation: increaseMode === 'variable' ? 1 : 0,
-      contract_term_years: increaseMode === 'variable' ? Math.max(schedule.length, 1) : 1,
-      annual_increase_percent:
-        increaseMode === 'flat' ? (data.annual_increase_percent ?? null) : null,
-      payment_frequency: data.payment_frequency,
-      payment_method: data.payment_method ?? null,
-      // Auto-renew is flat-mode only; force it off when renewing into variable mode.
-      auto_renew: increaseMode === 'variable' ? 0 : data.auto_renew,
-      auto_renew_increase_percent:
-        increaseMode === 'variable' ? null : (data.auto_renew_increase_percent ?? null),
-      schedule:
-        increaseMode === 'variable'
-          ? schedule.map((r) => ({
-              year_number: r.year_number,
-              effective_start_date: r.effective_start_date,
-              rent_amount: r.rent_amount,
-              increase_percent_applied: r.increase_percent_applied,
-              notes: r.notes
-            }))
-          : undefined,
-      notes: combinedNotes || null
-    }
+    const payload = buildRenewalPayload({
+      contractId: sourceContract.id,
+      data,
+      increaseMode,
+      schedule,
+      oneTimeDescription
+    })
     try {
       await window.api.contracts.renew(payload)
       onSuccess()
