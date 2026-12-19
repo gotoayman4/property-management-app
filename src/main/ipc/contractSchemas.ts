@@ -129,3 +129,18 @@ export const escalationSetSchema = z.object({
     )
     .min(1)
 })
+
+export const contractTerminateSchema = z.object({
+  id: z.number().int().positive(),
+  reason: z.string().optional()
+})
+
+export const contractDeleteSchema = z.number().int().positive()
+
+export const depositStatusUpdateSchema = z.object({
+  contract_id: z.number().int().positive(),
+  new_status: z.enum(['returned', 'partially_forfeited', 'forfeited']),
+  refund_amount: z.number().min(0).optional(),
+  forfeit_amount: z.number().min(0).optional(),
+  notes: z.string().optional().nullable()
+})
