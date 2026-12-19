@@ -27,6 +27,7 @@ import { useTranslation } from 'react-i18next'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
 import PageHeader from '../../components/PageHeader'
 import StandardTable from '../../components/StandardTable'
+import { useDirection } from '../../hooks/useDirection'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { toLocalISODate } from '../../utils/dateUtils'
 import { numericInputSx } from '../../utils/numericInputSx'
@@ -45,8 +46,8 @@ interface ExchangeRateRow {
 const CURRENCIES = ['JOD', 'TRY', 'QAR', 'USD', 'EUR', 'SAR']
 
 export default function ExchangeRateManager(): React.JSX.Element {
-  const { t, i18n } = useTranslation()
-  const isRtl = i18n.language === 'ar'
+  const { t } = useTranslation()
+  const isRtl = useDirection()
   const { snack, showSuccess, showError, showInfo, hideSnackbar } = useSnackbar()
   const [rates, setRates] = useState<ExchangeRateRow[]>([])
   const [loading, setLoading] = useState(true)

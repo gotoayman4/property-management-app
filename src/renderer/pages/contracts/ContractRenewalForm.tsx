@@ -19,13 +19,20 @@ import {
 import React, { useEffect, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 import { AmountField } from '../../components/AmountField'
 import { CurrencyInput } from '../../components/CurrencyInput'
 import { FormField } from '../../components/FormField'
+import { useDirection } from '../../hooks/useDirection'
 import { addYear, addYears, round2 } from '../../utils/contractDates'
 import { AutoRenewSection } from './AutoRenewSection'
-import type { IncreaseMode } from './ContractForm'
+import type { IncreaseMode } from './contractFormSchema'
+import {
+  renewalSchema,
+  type RenewalFormOutput,
+  type RenewalFormValues,
+  type RenewalSourceContract,
+  type RenewalSourceScheduleRow
+} from './contractRenewalSchema'
 import { EscalationScheduleEditor, type EscalationRow } from './EscalationScheduleEditor'
 import { RenewalIncrementPanel } from './RenewalIncrementPanel'
 
@@ -40,53 +47,6 @@ import { RenewalIncrementPanel } from './RenewalIncrementPanel'
  *           ContractFormValues).
  */
 
-const renewalSchema = z
-  .object({
-    new_start_date: z.string().min(1, 'startDateRequired'),
-    new_end_date: z.string().min(1, 'endDateRequired'),
-    rent_amount: z.number().positive('rentRequired'),
-    security_deposit: z.number().nonnegative().default(0.0),
-    annual_increase_percent: z.number().min(0).max(100).optional().nullable(),
-    payment_frequency: z
-      .enum(['monthly', 'quarterly', 'every_4_months', 'semi-annual', 'annual'])
-      .default('monthly'),
-    payment_method: z.string().optional().nullable(),
-    auto_renew: z.number().int().min(0).max(1).default(0),
-    auto_renew_increase_percent: z.number().min(0).max(100).optional().nullable(),
-    notes: z.string().optional().nullable()
-  })
-  .refine((d) => new Date(d.new_end_date) > new Date(d.new_start_date), {
-    message: 'renewalEndBeforeStart',
-    path: ['new_end_date']
-  })
-
-type RenewalFormValues = z.input<typeof renewalSchema>
-type RenewalFormOutput = z.output<typeof renewalSchema>
-
-export interface RenewalSourceContract {
-  id: number
-  contract_number: string
-  start_date: string
-  end_date: string
-  rent_amount: number
-  currency: string
-  security_deposit: number | null
-  has_variable_escalation: number
-  contract_term_years: number
-  annual_increase_percent: number | null
-  notes: string | null
-  property_name: string
-  tenant_fullname: string
-}
-
-export interface RenewalSourceScheduleRow {
-  year_number: number
-  effective_start_date: string
-  rent_amount: number
-  increase_percent_applied: number | null
-  notes?: string | null
-}
-
 interface ContractRenewalFormProps {
   sourceContract: RenewalSourceContract
   sourceSchedule: RenewalSourceScheduleRow[]
@@ -100,8 +60,8 @@ export function ContractRenewalForm({
   onSuccess,
   onCancel
 }: ContractRenewalFormProps): React.ReactElement {
-  const { t, i18n } = useTranslation()
-  const isRtl = i18n.language === 'ar'
+  const { t } = useTranslation()
+  const isRtl = useDirection()
   const [increaseMode, setIncreaseMode] = useState<IncreaseMode>(
     sourceContract.has_variable_escalation === 1 ? 'variable' : 'flat'
   )

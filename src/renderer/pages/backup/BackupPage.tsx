@@ -32,14 +32,15 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
 import PageHeader from '../../components/PageHeader'
 import StandardTable from '../../components/StandardTable'
+import { useDirection } from '../../hooks/useDirection'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { resolveIpcError } from '../../utils/errorMessages'
 import { BackupRow, getBackupColumns } from './backupColumns'
 import SelectBackupDialog from './SelectBackupDialog'
 
 export default function BackupPage(): React.ReactElement {
-  const { t, i18n } = useTranslation()
-  const isRtl = i18n.language === 'ar'
+  const { t } = useTranslation()
+  const isRtl = useDirection()
   const { snack, showSuccess, showError, hideSnackbar } = useSnackbar()
 
   const [backups, setBackups] = useState<BackupRow[]>([])

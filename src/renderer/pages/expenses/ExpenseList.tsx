@@ -22,6 +22,7 @@ import GlobalSnackbar from '../../components/GlobalSnackbar'
 import PageHeader from '../../components/PageHeader'
 import StandardDialog from '../../components/StandardDialog'
 import StandardTable from '../../components/StandardTable'
+import { useDirection } from '../../hooks/useDirection'
 import { useFetch } from '../../hooks/useFetch'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { ExpenseForm } from './ExpenseForm'
@@ -47,8 +48,8 @@ interface Expense {
 }
 
 export function ExpenseList(): React.ReactElement {
-  const { t, i18n } = useTranslation()
-  const isRtl = i18n.language === 'ar'
+  const { t } = useTranslation()
+  const isRtl = useDirection()
   const { snack, showError, showSuccess, hideSnackbar } = useSnackbar()
   const [openDialog, setOpenDialog] = useState<boolean>(false)
   const [voidTarget, setVoidTarget] = useState<Expense | null>(null)

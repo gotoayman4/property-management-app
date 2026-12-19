@@ -31,6 +31,7 @@ import DocumentUploadForm from '../../components/DocumentUploadForm'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
 import StandardDialog from '../../components/StandardDialog'
 import StandardTable from '../../components/StandardTable'
+import { useDirection } from '../../hooks/useDirection'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { ContractDataTab } from './ContractDataTab'
 import { ContractRenewalBanner } from './ContractRenewalBanner'
@@ -101,8 +102,8 @@ const STATUS_COLORS: Record<string, 'success' | 'warning' | 'error' | 'default'>
 }
 
 export default function ContractDetail(): React.ReactElement {
-  const { t, i18n } = useTranslation()
-  const isRtl = i18n.language === 'ar'
+  const { t } = useTranslation()
+  const isRtl = useDirection()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()

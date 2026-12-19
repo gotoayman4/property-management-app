@@ -1,79 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Send as SendWhatsAppIcon } from '@mui/icons-material'
-import {
-  Box,
-  Button,
-  TextField,
-  FormControl,
-  FormLabel,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  Grid,
-  Select,
-  MenuItem,
-  InputLabel,
-  InputAdornment,
-  IconButton,
-  Tooltip,
-  Tabs,
-  Tab
-} from '@mui/material'
+import { Box, Button, Tab, Tabs } from '@mui/material'
 import React, { useEffect, useState } from 'react'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 import EntityDocumentsTab from '../../components/EntityDocumentsTab'
-import { FormField } from '../../components/FormField'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
+import { useDirection } from '../../hooks/useDirection'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { notifyDataChanged } from '../../utils/eventBus'
-import { buildWhatsAppUrl } from '../../utils/whatsappUtils'
-
-const tenantFormSchema = z.object({
-  code: z
-    .string()
-    .min(2, 'codeRequired')
-    .max(20)
-    .regex(/^[a-zA-Z0-9-]+$/, 'codeInvalid'),
-  fullname: z.string().min(3, 'fullnameRequired').max(100),
-  national_id: z.string().optional().nullable(),
-  country_code: z.string().optional().nullable(),
-  phone: z.string().min(5, 'phoneRequired').max(20),
-  email: z.string().email('emailInvalid').optional().nullable().or(z.literal('')),
-  type: z.enum(['individual', 'company']).default('individual'),
-  company_reg_no: z.string().optional().nullable(),
-  representative_name: z.string().optional().nullable(),
-  preferred_language: z.enum(['ar', 'tr', 'en']).default('ar'),
-  emergency_contact_name: z.string().optional().nullable(),
-  emergency_contact_phone: z.string().optional().nullable(),
-  address: z.string().optional().nullable(),
-  notes: z.string().optional().nullable(),
-  is_active: z.number().int().min(0).max(1).default(1)
-})
-
-// Form values hold raw user input (schema INPUT shape); `onSubmit` receives the OUTPUT shape.
-type TenantFormValues = z.input<typeof tenantFormSchema>
-type TenantFormOutput = z.output<typeof tenantFormSchema>
-
-interface Tenant {
-  id: number
-  code: string
-  fullname: string
-  national_id?: string
-  country_code?: string
-  phone: string
-  email?: string
-  type: 'individual' | 'company'
-  company_reg_no?: string
-  representative_name?: string
-  preferred_language?: string
-  emergency_contact_name?: string
-  emergency_contact_phone?: string
-  address?: string
-  notes?: string
-  is_active: number
-}
+import { TenantFormFields } from './TenantFormFields'
+import {
+  tenantFormSchema,
+  type Tenant,
+  type TenantFormOutput,
+  type TenantFormValues
+} from './tenantFormSchema'
 
 interface TenantFormProps {
   tenant: Tenant | null
@@ -82,8 +23,8 @@ interface TenantFormProps {
 }
 
 export function TenantForm({ tenant, onSuccess, onCancel }: TenantFormProps): React.ReactElement {
-  const { t, i18n } = useTranslation()
-  const isRtl = i18n.language === 'ar'
+  const { t } = useTranslation()
+  const isRtl = useDirection()
   const { snack, showError, showSuccess, hideSnackbar } = useSnackbar()
   const isEdit = !!tenant
   const [createdEntity, setCreatedEntity] = useState<{ id: number } | null>(null)
@@ -212,260 +153,15 @@ export function TenantForm({ tenant, onSuccess, onCancel }: TenantFormProps): Re
         sx={{ mt: 1 }}
         hidden={activeTab !== 0}
       >
-        <Grid container spacing={3}>
-          {/* Tenant Type (Radio) */}
-          <Grid size={12}>
-            <FormControl component="fieldset">
-              <FormLabel component="legend">{t('tenant.type')}</FormLabel>
-              <Controller
-                name="type"
-                control={control}
-                render={({ field }) => (
-                  <RadioGroup row {...field} sx={{ flexDirection: isRtl ? 'row-reverse' : 'row' }}>
-                    <FormControlLabel
-                      value="individual"
-                      control={<Radio />}
-                      label={t('tenant.individual')}
-                    />
-                    <FormControlLabel
-                      value="company"
-                      control={<Radio />}
-                      label={t('tenant.company')}
-                    />
-                  </RadioGroup>
-                )}
-              />
-            </FormControl>
-          </Grid>
-
-          {/* Tenant Code */}
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <Controller
-              name="code"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label={t('tenant.code')}
-                  fullWidth
-                  error={!!errors.code}
-                  helperText={
-                    errors.code
-                      ? t(`tenant.${errors.code.message}`)
-                      : !isEdit
-                        ? t('common.autoGenerated')
-                        : ''
-                  }
-                  disabled={!isEdit}
-                  sx={
-                    !isEdit
-                      ? {
-                          '& .MuiOutlinedInput-root': {
-                            backgroundColor: 'action.selected',
-                            cursor: 'not-allowed'
-                          }
-                        }
-                      : undefined
-                  }
-                />
-              )}
-            />
-          </Grid>
-
-          {/* Full Name */}
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormField
-              name="fullname"
-              control={control}
-              errors={errors}
-              label={t('tenant.fullname')}
-              required
-              errorNamespace="tenant"
-            />
-          </Grid>
-
-          {/* National ID */}
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormField
-              name="national_id"
-              control={control}
-              errors={errors}
-              label={t('tenant.nationalId')}
-              errorNamespace="tenant"
-            />
-          </Grid>
-
-          {/* Country Code + Phone — split so the country code can be stored separately
-              for WhatsApp-compatible international format (+{country_code}{phone}).
-              Uses HTML dir="ltr" (not CSS direction) so the Emotion RTL plugin cannot
-              flip it — the row always reads left-to-right in both Arabic and English:
-              [country code] [phone number]. */}
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <Box sx={{ display: 'flex', gap: 1 }} dir="ltr">
-              <Box sx={{ width: '30%', minWidth: 100 }}>
-                <FormField
-                  name="country_code"
-                  control={control}
-                  errors={errors}
-                  label={t('tenant.countryCode')}
-                  placeholder="962"
-                  forceLtr
-                  inputFilter={(v) => v.replace(/\D/g, '')}
-                  slotProps={{
-                    input: {
-                      startAdornment: <InputAdornment position="start">+</InputAdornment>
-                    }
-                  }}
-                />
-              </Box>
-              <Box sx={{ width: '70%' }}>
-                <FormField
-                  name="phone"
-                  control={control}
-                  errors={errors}
-                  label={t('tenant.phone')}
-                  required
-                  errorNamespace="tenant"
-                  placeholder={t('tenant.phonePlaceholder')}
-                  forceLtr
-                  inputFilter={(v) => v.replace(/\D/g, '')}
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <Tooltip title={t('common.sendWhatsApp')}>
-                            {/* span keeps the Tooltip functional while the button is disabled */}
-                            <span>
-                              <IconButton
-                                size="small"
-                                color="success"
-                                edge="end"
-                                disabled={!phoneValue}
-                                onClick={() =>
-                                  window.open(
-                                    buildWhatsAppUrl(
-                                      phoneValue ?? '',
-                                      countryCodeValue ?? undefined
-                                    ),
-                                    '_blank'
-                                  )
-                                }
-                                aria-label={t('common.sendWhatsApp')}
-                              >
-                                <SendWhatsAppIcon fontSize="small" />
-                              </IconButton>
-                            </span>
-                          </Tooltip>
-                        </InputAdornment>
-                      )
-                    }
-                  }}
-                />
-              </Box>
-            </Box>
-          </Grid>
-
-          {/* Email */}
-          <Grid size={12}>
-            <FormField
-              name="email"
-              control={control}
-              errors={errors}
-              label={t('tenant.email')}
-              errorNamespace="tenant"
-              type="email"
-            />
-          </Grid>
-
-          {/* Preferred communication language (FR-TEN-01) */}
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth>
-              <InputLabel>{t('tenant.preferredLanguage')}</InputLabel>
-              <Controller
-                name="preferred_language"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} label={t('tenant.preferredLanguage')}>
-                    <MenuItem value="ar">{t('tenant.langArabic')}</MenuItem>
-                    <MenuItem value="tr">{t('tenant.langTurkish')}</MenuItem>
-                    <MenuItem value="en">{t('tenant.langEnglish')}</MenuItem>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </Grid>
-
-          {/* Address */}
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormField
-              name="address"
-              control={control}
-              errors={errors}
-              label={t('tenant.address')}
-              errorNamespace="tenant"
-            />
-          </Grid>
-
-          {/* Emergency contact name */}
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormField
-              name="emergency_contact_name"
-              control={control}
-              errors={errors}
-              label={t('tenant.emergencyContactName')}
-              errorNamespace="tenant"
-            />
-          </Grid>
-
-          {/* Emergency contact phone */}
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormField
-              name="emergency_contact_phone"
-              control={control}
-              errors={errors}
-              label={t('tenant.emergencyContactPhone')}
-              errorNamespace="tenant"
-              forceLtr
-            />
-          </Grid>
-
-          {/* Notes */}
-          <Grid size={12}>
-            <FormField
-              name="notes"
-              control={control}
-              errors={errors}
-              label={t('tenant.notes')}
-              errorNamespace="tenant"
-              multiline
-              rows={2}
-            />
-          </Grid>
-
-          {/* Company Conditional Fields */}
-          {tenantType === 'company' && (
-            <>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <FormField
-                  name="company_reg_no"
-                  control={control}
-                  errors={errors}
-                  label={t('tenant.companyRegNo')}
-                  errorNamespace="tenant"
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <FormField
-                  name="representative_name"
-                  control={control}
-                  errors={errors}
-                  label={t('tenant.representativeName')}
-                  errorNamespace="tenant"
-                />
-              </Grid>
-            </>
-          )}
-        </Grid>
+        <TenantFormFields
+          control={control}
+          errors={errors}
+          isRtl={isRtl}
+          isEdit={isEdit}
+          tenantType={tenantType}
+          phoneValue={phoneValue}
+          countryCodeValue={countryCodeValue}
+        />
 
         <Box
           sx={{

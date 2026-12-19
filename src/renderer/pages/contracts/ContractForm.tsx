@@ -1,33 +1,25 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import {
-  Box,
-  Button,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  FormHelperText,
-  Grid,
-  Tabs,
-  Tab
-} from '@mui/material'
+import { Box, Button, Tabs, Tab } from '@mui/material'
 import React, { useEffect, useState } from 'react'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
-import { AmountField } from '../../components/AmountField'
-import { CurrencyInput } from '../../components/CurrencyInput'
 import EntityDocumentsTab from '../../components/EntityDocumentsTab'
-import { FormField } from '../../components/FormField'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { addYear, round2 } from '../../utils/contractDates'
 import { toLocalISODate } from '../../utils/dateUtils'
 import { notifyDataChanged } from '../../utils/eventBus'
-import { AutoRenewSection } from './AutoRenewSection'
-import { ContractIncreaseMode } from './ContractIncreaseMode'
+import { ContractFormFields } from './ContractFormFields'
+import {
+  contractSchema,
+  type Contract,
+  type ContractFormOutput,
+  type ContractFormValues,
+  type IncreaseMode,
+  type Property,
+  type Tenant
+} from './contractFormSchema'
 import type { EscalationRow } from './EscalationScheduleEditor'
-import { PaymentDueDayField } from './PaymentDueDayField'
 
 /**
  * INTENT: Create/edit a contract with optional multi-year variable rent escalation (FR-CON-09..13).
@@ -35,71 +27,6 @@ import { PaymentDueDayField } from './PaymentDueDayField'
  *             contracts:setEscalation call after the contract is created (the schedule needs the
  *             contract id). Currency is locked to the property's currency.
  */
-
-const contractSchema = z
-  .object({
-    contract_number: z.string().min(2, 'numberRequired').max(50),
-    property_id: z.number().int().positive('propertyRequired'),
-    tenant_id: z.number().int().positive('tenantRequired'),
-    start_date: z.string().min(1, 'startDateRequired'),
-    end_date: z.string().min(1, 'endDateRequired'),
-    rent_amount: z.number().positive('rentRequired'),
-    currency: z.string().min(3).max(3),
-    payment_frequency: z
-      .enum(['monthly', 'quarterly', 'every_4_months', 'semi-annual', 'annual'])
-      .default('monthly'),
-    payment_due_day: z.number().int().min(1, 'dueDayInvalid').max(31, 'dueDayInvalid').default(1),
-    security_deposit: z.number().nonnegative().default(0.0),
-    status: z.enum(['draft', 'active', 'expired', 'renewing', 'cancelled']).default('draft'),
-    annual_increase_percent: z.number().min(0).max(100).optional().nullable(),
-    payment_method: z.string().optional().nullable(),
-    auto_renew: z.number().int().min(0).max(1).default(0),
-    auto_renew_increase_percent: z.number().min(0).max(100).optional().nullable(),
-    notes: z.string().optional().nullable()
-  })
-  .refine((d) => new Date(d.end_date) > new Date(d.start_date), {
-    message: 'endDateAfterStart',
-    path: ['end_date']
-  })
-
-// Form values hold raw user input (schema INPUT shape); `onSubmit` receives the OUTPUT shape.
-export type ContractFormValues = z.input<typeof contractSchema>
-export type ContractFormOutput = z.output<typeof contractSchema>
-
-interface Property {
-  id: number
-  code: string
-  name: string
-  status: string
-  monthly_rent_default: number
-  currency: string
-}
-interface Tenant {
-  id: number
-  code: string
-  fullname: string
-  is_active: number
-}
-interface Contract {
-  id: number
-  contract_number: string
-  property_id: number
-  tenant_id: number
-  start_date: string
-  end_date: string
-  rent_amount: number
-  currency: string
-  payment_frequency: 'monthly' | 'quarterly' | 'every_4_months' | 'semi-annual' | 'annual'
-  payment_due_day?: number
-  security_deposit: number
-  status: 'draft' | 'active' | 'expired' | 'renewing' | 'cancelled'
-  has_variable_escalation?: number
-  annual_increase_percent?: number | null
-  payment_method?: string | null
-  auto_renew?: number
-  auto_renew_increase_percent?: number | null
-  notes?: string
-}
 
 interface ContractFormProps {
   contract: Contract | null
@@ -110,8 +37,6 @@ interface ContractFormProps {
   onSuccess: (info?: { id: number; startDate: string }) => void
   onCancel: () => void
 }
-
-export type IncreaseMode = 'flat' | 'variable'
 
 export function ContractForm({
   contract,
@@ -322,184 +247,25 @@ export function ContractForm({
         sx={{ mt: 1 }}
         hidden={activeTab !== 0}
       >
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormField
-              name="contract_number"
-              control={control}
-              errors={errors}
-              label={t('contract.contractNumber')}
-              required
-              errorNamespace="contract"
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth error={!!errors.status}>
-              <InputLabel>{t('contract.status')}</InputLabel>
-              <Controller
-                name="status"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} label={t('contract.status')}>
-                    <MenuItem value="draft">{t('contract.draft')}</MenuItem>
-                    <MenuItem value="active">{t('contract.active')}</MenuItem>
-                    <MenuItem value="expired">{t('contract.expired')}</MenuItem>
-                    <MenuItem value="cancelled">{t('contract.cancelled')}</MenuItem>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth error={!!errors.property_id}>
-              <InputLabel>{t('contract.property')}</InputLabel>
-              <Controller
-                name="property_id"
-                control={control}
-                render={({ field }) => {
-                  const hasOption = properties.some((p) => p.id === field.value)
-                  return (
-                    <Select
-                      {...field}
-                      label={t('contract.property')}
-                      value={hasOption ? field.value : ''}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                    >
-                      {properties.map((p) => (
-                        <MenuItem key={p.id} value={p.id}>
-                          {p.name} ({p.code})
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )
-                }}
-              />
-              {errors.property_id && (
-                <FormHelperText>{t(`contract.${errors.property_id.message}`)}</FormHelperText>
-              )}
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth error={!!errors.tenant_id}>
-              <InputLabel>{t('contract.tenant')}</InputLabel>
-              <Controller
-                name="tenant_id"
-                control={control}
-                render={({ field }) => {
-                  const hasOption = tenants.some((tn) => tn.id === field.value)
-                  return (
-                    <Select
-                      {...field}
-                      label={t('contract.tenant')}
-                      value={hasOption ? field.value : ''}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                    >
-                      {tenants.map((tn) => (
-                        <MenuItem key={tn.id} value={tn.id}>
-                          {tn.fullname} ({tn.code})
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )
-                }}
-              />
-              {errors.tenant_id && (
-                <FormHelperText>{t(`contract.${errors.tenant_id.message}`)}</FormHelperText>
-              )}
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormField
-              name="start_date"
-              control={control}
-              errors={errors}
-              label={t('contract.startDate')}
-              required
-              errorNamespace="contract"
-              type="date"
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormField
-              name="end_date"
-              control={control}
-              errors={errors}
-              label={t('contract.endDate')}
-              required
-              errorNamespace="contract"
-              type="date"
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <CurrencyInput
-              name="rent_amount"
-              control={control}
-              label={t('contract.rentAmount')}
-              currency={currency}
-              required
-              noRateLabel={t('common.noRateAvailable')}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <AmountField
-              name="security_deposit"
-              control={control}
-              label={t('contract.securityDeposit')}
-              min={0}
-              endAdornment={<strong>{currency}</strong>}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth>
-              <InputLabel>{t('contract.frequency')}</InputLabel>
-              <Controller
-                name="payment_frequency"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} label={t('contract.frequency')}>
-                    <MenuItem value="monthly">{t('contract.monthly')}</MenuItem>
-                    <MenuItem value="quarterly">{t('contract.quarterly')}</MenuItem>
-                    <MenuItem value="every_4_months">{t('contract.every_4_months')}</MenuItem>
-                    <MenuItem value="semi-annual">{t('contract.semiAnnual')}</MenuItem>
-                    <MenuItem value="annual">{t('contract.annual')}</MenuItem>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </Grid>
-          <PaymentDueDayField control={control} hasError={!!errors.payment_due_day} />
-
-          <ContractIncreaseMode
-            increaseMode={increaseMode}
-            onIncreaseModeChange={(mode) => {
-              setIncreaseMode(mode)
-              setEscalationTouched(true)
-            }}
-            schedule={schedule}
-            onScheduleChange={(rows) => {
-              setSchedule(rows)
-              setEscalationTouched(true)
-            }}
-            startDate={startDate}
-            rentAmount={rentAmount}
-            currency={currency}
-            control={control}
-          />
-
-          <AutoRenewSection control={control} disabled={increaseMode === 'variable'} />
-
-          <Grid size={{ xs: 12 }}>
-            <FormField
-              name="notes"
-              control={control}
-              errors={errors}
-              label={t('contract.notes')}
-              errorNamespace="contract"
-              multiline
-              rows={2}
-            />
-          </Grid>
-        </Grid>
+        <ContractFormFields
+          control={control}
+          errors={errors}
+          properties={properties}
+          tenants={tenants}
+          currency={currency}
+          increaseMode={increaseMode}
+          onIncreaseModeChange={(mode) => {
+            setIncreaseMode(mode)
+            setEscalationTouched(true)
+          }}
+          schedule={schedule}
+          onScheduleChange={(rows) => {
+            setSchedule(rows)
+            setEscalationTouched(true)
+          }}
+          startDate={startDate}
+          rentAmount={rentAmount}
+        />
 
         <Box
           sx={{

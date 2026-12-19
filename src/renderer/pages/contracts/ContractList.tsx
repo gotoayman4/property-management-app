@@ -22,11 +22,8 @@ import { useFetch } from '../../hooks/useFetch'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import DuesReviewDialog from '../dues/DuesReviewDialog'
 import { ContractForm } from './ContractForm'
-import {
-  ContractRenewalForm,
-  type RenewalSourceContract,
-  type RenewalSourceScheduleRow
-} from './ContractRenewalForm'
+import { ContractRenewalForm } from './ContractRenewalForm'
+import type { RenewalSourceContract, RenewalSourceScheduleRow } from './contractRenewalSchema'
 
 interface Contract {
   id: number

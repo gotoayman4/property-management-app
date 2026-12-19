@@ -24,6 +24,7 @@ import PageHeader from '../../components/PageHeader'
 import ReceiptDialog from '../../components/ReceiptDialog'
 import StandardDialog from '../../components/StandardDialog'
 import StandardTable from '../../components/StandardTable'
+import { useDirection } from '../../hooks/useDirection'
 import { useFetch } from '../../hooks/useFetch'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { PaymentForm } from './PaymentForm'
@@ -59,8 +60,8 @@ interface Payment {
 }
 
 export function PaymentList(): React.ReactElement {
-  const { t, i18n } = useTranslation()
-  const isRtl = i18n.language === 'ar'
+  const { t } = useTranslation()
+  const isRtl = useDirection()
   const { snack, showError, showSuccess, hideSnackbar } = useSnackbar()
   const [openDialog, setOpenDialog] = useState<boolean>(false)
   const [voidTarget, setVoidTarget] = useState<Payment | null>(null)

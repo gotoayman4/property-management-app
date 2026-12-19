@@ -17,6 +17,7 @@ import GlobalSnackbar from '../../components/GlobalSnackbar'
 import PageHeader from '../../components/PageHeader'
 import StandardDialog from '../../components/StandardDialog'
 import StandardTable from '../../components/StandardTable'
+import { useDirection } from '../../hooks/useDirection'
 import { useFetch } from '../../hooks/useFetch'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { buildWhatsAppUrl } from '../../utils/whatsappUtils'
@@ -37,9 +38,9 @@ interface Tenant {
 }
 
 export function TenantList(): React.ReactElement {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const navigate = useNavigate()
-  const isRtl = i18n.language === 'ar'
+  const isRtl = useDirection()
   const { snack, showError, showSuccess, hideSnackbar } = useSnackbar()
   // Filters
   const [search, setSearch] = useState<string>('')

@@ -1,30 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import {
-  Box,
-  Button,
-  Checkbox,
-  FormControl,
-  FormControlLabel,
-  FormHelperText,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Select,
-  Typography
-} from '@mui/material'
+import { Box, Button } from '@mui/material'
 import React, { useEffect, useState } from 'react'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
-import { CurrencyInput } from '../../components/CurrencyInput'
-import { DualCurrencySummary } from '../../components/DualCurrencySummary'
-import { FormField } from '../../components/FormField'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
 import { useCurrencyConversion } from '../../hooks/useCurrencyConversion'
 import { useSnackbar } from '../../hooks/useSnackbar'
 import { toLocalISODate } from '../../utils/dateUtils'
 import { notifyDataChanged } from '../../utils/eventBus'
-import { CoveredPeriodPicker } from './components/CoveredPeriodPicker'
+import { PaymentFormFields } from './PaymentFormFields'
+import {
+  paymentSchema,
+  type Contract,
+  type PaymentFormOutput,
+  type PaymentFormValues,
+  type Property
+} from './paymentFormSchema'
 
 /**
  * INTENT: Create a payment (income). Editing/voiding are separate flows — a payment's amount is
@@ -34,46 +25,6 @@ import { CoveredPeriodPicker } from './components/CoveredPeriodPicker'
  * DECISION: contract_id is auto-suggested from active contracts on the property but optional, so
  *           "other_income" not tied to a contract can still be recorded (FR-INC-03).
  */
-
-const paymentSchema = z.object({
-  property_id: z.number().int().positive('propertyRequired'),
-  contract_id: z.number().int().positive().optional().nullable(),
-  tenant_id: z.number().int().positive().optional().nullable(),
-  payment_type: z.enum(['rent', 'deposit', 'other_income']),
-  payment_date: z.string().min(1, 'dateRequired'),
-  amount: z.number().positive('amountRequired'),
-  currency: z.string().min(3).max(3),
-  payment_method: z.enum(['cash', 'bank_transfer', 'cheque', 'other']).default('cash'),
-  is_partial: z.boolean().default(false),
-  related_period_month: z
-    .string()
-    // Single YYYY-MM or comma-separated list e.g. "2026-01,2026-02"
-    .regex(/^\d{4}-\d{2}(,\d{4}-\d{2})*$/, 'dateRequired')
-    .optional()
-    .nullable(),
-  notes: z.string().optional().nullable()
-})
-
-// Form values hold the raw user input (the schema's INPUT shape) — fields with `.default()`
-// are optional here. `onSubmit` receives the OUTPUT shape after Zod applies defaults.
-type PaymentFormValues = z.input<typeof paymentSchema>
-type PaymentFormOutput = z.output<typeof paymentSchema>
-
-interface Property {
-  id: number
-  code: string
-  name: string
-  currency: string
-  status: string
-}
-interface Contract {
-  id: number
-  contract_number: string
-  property_id: number
-  tenant_id: number | null
-  tenant_fullname: string
-  status: string
-}
 
 interface PaymentFormProps {
   /** Called after a successful save; the parent closes the dialog and refreshes the list. */
@@ -297,185 +248,27 @@ export function PaymentForm({ onSuccess, onCancel }: PaymentFormProps): React.Re
   return (
     <>
       <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ mt: 1 }}>
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth error={!!errors.property_id}>
-              <InputLabel>{t('common.property')}</InputLabel>
-              <Controller
-                name="property_id"
-                control={control}
-                render={({ field }) => {
-                  const hasOption = properties.some((p) => p.id === field.value)
-                  return (
-                    <Select
-                      {...field}
-                      label={t('common.property')}
-                      value={hasOption ? field.value : ''}
-                      onChange={(e) => field.onChange(Number(e.target.value))}
-                    >
-                      {properties.map((p) => (
-                        <MenuItem key={p.id} value={p.id}>
-                          {p.name} ({p.code})
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  )
-                }}
-              />
-              {errors.property_id && (
-                <FormHelperText>{t(`payment.${errors.property_id.message}`)}</FormHelperText>
-              )}
-            </FormControl>
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth>
-              <InputLabel>{t('payment.selectContract')}</InputLabel>
-              <Controller
-                name="contract_id"
-                control={control}
-                render={({ field }) => (
-                  <Select
-                    label={t('payment.selectContract')}
-                    value={field.value ? String(field.value) : ''}
-                    onChange={(e) =>
-                      field.onChange(e.target.value === '' ? null : Number(e.target.value))
-                    }
-                  >
-                    <MenuItem value="">{t('payment.noContract')}</MenuItem>
-                    {availableContracts.map((c) => (
-                      <MenuItem key={c.id} value={c.id}>
-                        {c.contract_number} — {c.tenant_fullname}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth>
-              <InputLabel>{t('payment.paymentType')}</InputLabel>
-              <Controller
-                name="payment_type"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} label={t('payment.paymentType')}>
-                    <MenuItem value="rent">{t('payment.rent')}</MenuItem>
-                    <MenuItem value="deposit">{t('payment.deposit')}</MenuItem>
-                    <MenuItem value="other_income">{t('payment.otherIncome')}</MenuItem>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormField
-              name="payment_date"
-              control={control}
-              errors={errors}
-              label={t('payment.paymentDate')}
-              required
-              errorNamespace="payment"
-              type="date"
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <CurrencyInput
-              name="amount"
-              control={control}
-              label={t('payment.amount')}
-              currency={watchedCurrency}
-              required
-              conversion={primaryConversion}
-              noRateLabel={t('common.noRateAvailable')}
-            />
-          </Grid>
-
-          {/* Dual Currency Summary Card */}
-          {watchedAmount > 0 && watchedCurrency !== reportingCurrency && (
-            <Grid size={{ xs: 12 }}>
-              <DualCurrencySummary
-                amount={watchedAmount}
-                nativeCurrency={watchedCurrency}
-                reportingCurrency={reportingCurrency}
-                conversion={primaryConversion}
-                onFetchOnline={handleFetchOnline}
-                isFetching={fetching}
-                customRate={customRate}
-                onCustomRateChange={setCustomRate}
-              />
-            </Grid>
-          )}
-
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth>
-              <InputLabel>{t('payment.paymentMethod')}</InputLabel>
-              <Controller
-                name="payment_method"
-                control={control}
-                render={({ field }) => (
-                  <Select {...field} label={t('payment.paymentMethod')}>
-                    <MenuItem value="cash">{t('payment.methodCash')}</MenuItem>
-                    <MenuItem value="bank_transfer">{t('payment.methodBank')}</MenuItem>
-                    <MenuItem value="cheque">{t('payment.methodCheque')}</MenuItem>
-                    <MenuItem value="other">{t('payment.methodOther')}</MenuItem>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </Grid>
-
-          <Grid size={{ xs: 12 }}>
-            <CoveredPeriodPicker
-              periodYear={periodYear}
-              onYearChange={setPeriodYear}
-              periodMonths={periodMonths}
-              onMonthsChange={setPeriodMonths}
-              yearOptions={yearOptions}
-              monthKeys={monthKeys}
-              openDueMonths={openDueMonths}
-              error={errors.related_period_month}
-            />
-            {/* Hidden RHF controller — only carries the serialised value; no UI rendered. */}
-            <Controller name="related_period_month" control={control} render={() => <></>} />
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <Box sx={{ pt: 1.5 }}>
-              <Controller
-                name="is_partial"
-                control={control}
-                render={({ field }) => (
-                  <FormControlLabel
-                    control={<Checkbox {...field} checked={!!field.value} />}
-                    label={t('payment.isPartial')}
-                  />
-                )}
-              />
-            </Box>
-          </Grid>
-
-          <Grid size={{ xs: 12 }}>
-            <FormField
-              name="notes"
-              control={control}
-              errors={errors}
-              label={t('contract.notes')}
-              multiline
-              rows={2}
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12 }}>
-            <Typography variant="caption" color="text.secondary">
-              {t('payment.receiptNumber')}: {t('payment.autoGenerated')}
-            </Typography>
-          </Grid>
-        </Grid>
+        <PaymentFormFields
+          control={control}
+          errors={errors}
+          properties={properties}
+          availableContracts={availableContracts}
+          watchedCurrency={watchedCurrency}
+          watchedAmount={watchedAmount}
+          reportingCurrency={reportingCurrency}
+          primaryConversion={primaryConversion}
+          handleFetchOnline={handleFetchOnline}
+          fetching={fetching}
+          customRate={customRate}
+          onCustomRateChange={setCustomRate}
+          periodYear={periodYear}
+          onYearChange={setPeriodYear}
+          periodMonths={periodMonths}
+          onMonthsChange={setPeriodMonths}
+          yearOptions={yearOptions}
+          monthKeys={monthKeys}
+          openDueMonths={openDueMonths}
+        />
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 4 }}>
           <Button variant="outlined" onClick={onCancel} disabled={isSubmitting}>

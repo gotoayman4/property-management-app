@@ -23,6 +23,7 @@ import {
 } from '@mui/material'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
+import { useDirection } from '../../hooks/useDirection'
 import type { ReportType, Property, Tenant } from './reportTypes'
 import { REPORT_TYPES } from './reportTypes'
 
@@ -69,8 +70,8 @@ export default function ReportFilterBar({
   onExport,
   setData
 }: ReportFilterBarProps): React.ReactElement {
-  const { t, i18n } = useTranslation()
-  const isRtl = i18n.language === 'ar'
+  const { t } = useTranslation()
+  const isRtl = useDirection()
 
   const showTenantFilter = reportType === 'income' || reportType === 'tenant_payment_history'
   const showPropertyFilter =

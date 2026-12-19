@@ -16,7 +16,8 @@ import {
 import React from 'react'
 import { Controller, type Control } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import type { ContractFormValues, IncreaseMode } from './ContractForm'
+import { useDirection } from '../../hooks/useDirection'
+import type { ContractFormValues, IncreaseMode } from './contractFormSchema'
 import { EscalationScheduleEditor, type EscalationRow } from './EscalationScheduleEditor'
 
 interface ContractIncreaseModeProps {
@@ -40,8 +41,8 @@ export function ContractIncreaseMode({
   currency,
   control
 }: ContractIncreaseModeProps): React.ReactElement {
-  const { t, i18n } = useTranslation()
-  const isRtl = i18n.language === 'ar'
+  const { t } = useTranslation()
+  const isRtl = useDirection()
 
   return (
     <>
