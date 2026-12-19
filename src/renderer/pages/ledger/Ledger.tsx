@@ -6,21 +6,11 @@ import {
   alpha,
   Box,
   Button,
-  Chip,
   CircularProgress,
-  FormControl,
   FormControlLabel,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Paper,
-  Select,
   Stack,
-  Switch,
-  TextField,
-  Typography
+  Switch
 } from '@mui/material'
-import { GridColDef } from '@mui/x-data-grid'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
@@ -29,59 +19,14 @@ import PageHeader from '../../components/PageHeader'
 import ReconstructBalanceCard from '../../components/ReconstructBalanceCard'
 import StandardTable from '../../components/StandardTable'
 import { useSnackbar } from '../../hooks/useSnackbar'
+import { buildLedgerColumns } from './ledgerColumns'
+import { LedgerFilterBar } from './LedgerFilterBar'
+import type { LedgerRow, LedgerSummary, Property } from './ledgerTypes'
 import { ManualAdjustmentDialog } from './ManualAdjustmentDialog'
-
-/**
- * INTENT: The Financial Ledger screen (SRS §9.8). Shows the chronological journal for a selected
- *         property with a running balance derived fresh on every read (BR-22), a summary bar, a
- *         "reconstruct balance as of" tool, and a manual-adjustment entry (FR-LED-04).
- * CONSTRAINT: The ledger is append-only — this screen performs NO edits to existing rows; the only
- *             write is adding a manual adjustment. The Excel export button calls the shared Reports
- *             engine (reports:exportExcel) which shows the native save dialog; the renderer never
- *             touches the filesystem directly.
- */
-
-interface Property {
-  id: number
-  code: string
-  name: string
-  currency: string
-}
-
-interface LedgerRow {
-  id: number
-  entry_date: string
-  entry_type: 'income' | 'expense' | 'income_void' | 'expense_void' | 'manual_adjustment'
-  reference_type: string | null
-  reference_id: number | null
-  description: string
-  debit: number
-  credit: number
-  currency: string
-  running_balance: number
-  /** Frozen reporting-currency snapshot (NULL when no rate existed at write time). */
-  base_amount: number | null
-  reporting_currency: string | null
-  exchange_rate: number | null
-}
-
-interface LedgerSummary {
-  total_debit: number
-  total_credit: number
-  net_balance: number
-  row_count: number
-}
-
-const ENTRY_TYPE_LABEL: Record<LedgerRow['entry_type'], string> = {
-  income: 'typeIncome',
-  expense: 'typeExpense',
-  income_void: 'typeIncomeVoid',
-  expense_void: 'typeExpenseVoid',
-  manual_adjustment: 'typeManual'
-}
 
 export default function Ledger(): React.ReactElement {
   const { t, i18n } = useTranslation()
+  const numberLocale = i18n.language === 'ar' ? 'ar-u-nu-latn' : 'en'
   const { snack, showError, showSuccess, hideSnackbar } = useSnackbar()
 
   const [properties, setProperties] = useState<Property[]>([])
@@ -232,69 +177,7 @@ export default function Ledger(): React.ReactElement {
   /** The currency label shown on debit/credit/running-balance cells and the summary bar. */
   const displayCurrency = showInReporting ? reportingCurrency || currency : currency
 
-  const columns: GridColDef[] = [
-    { field: 'entry_date', headerName: t('ledger.entryDate'), flex: 1.1 },
-    {
-      field: 'entry_type',
-      headerName: t('ledger.entryType'),
-      flex: 1.2,
-      renderCell: (params) => {
-        const row = params.row as LedgerRow
-        const tone =
-          row.entry_type === 'income' || row.entry_type === 'expense_void'
-            ? 'success'
-            : row.entry_type === 'manual_adjustment'
-              ? 'default'
-              : 'error'
-        return (
-          <Chip
-            label={t(`ledger.${ENTRY_TYPE_LABEL[row.entry_type]}`)}
-            color={tone}
-            size="small"
-            variant="outlined"
-          />
-        )
-      }
-    },
-    { field: 'description', headerName: t('ledger.description'), flex: 2.5 },
-    {
-      field: 'debit',
-      headerName: t('ledger.debit'),
-      flex: 1,
-      renderCell: (params) => {
-        const row = params.row as LedgerRow
-        return row.debit
-          ? `${row.debit.toLocaleString(i18n.language === 'ar' ? 'ar-u-nu-latn' : 'en')}`
-          : '—'
-      }
-    },
-    {
-      field: 'credit',
-      headerName: t('ledger.credit'),
-      flex: 1,
-      renderCell: (params) => {
-        const row = params.row as LedgerRow
-        return row.credit
-          ? `${row.credit.toLocaleString(i18n.language === 'ar' ? 'ar-u-nu-latn' : 'en')}`
-          : '—'
-      }
-    },
-    {
-      field: 'running_balance',
-      headerName: t('ledger.runningBalance'),
-      flex: 1.3,
-      renderCell: (params) => {
-        const row = params.row as LedgerRow
-        const color = row.running_balance >= 0 ? 'success.main' : 'error.main'
-        return (
-          <Typography component="span" sx={{ color, fontWeight: 600 }}>
-            {row.running_balance.toLocaleString(i18n.language === 'ar' ? 'ar-u-nu-latn' : 'en')}{' '}
-            {row.currency}
-          </Typography>
-        )
-      }
-    }
-  ]
+  const columns = buildLedgerColumns(t, numberLocale)
 
   return (
     <Box sx={{ py: 3, px: 4 }}>
@@ -331,69 +214,22 @@ export default function Ledger(): React.ReactElement {
         }
       />
 
-      {/* Filter bar */}
-      <Paper
-        elevation={1}
-        sx={{ p: 2, mb: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}
-      >
-        <Grid container spacing={2} sx={{ alignItems: 'center' }}>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <FormControl fullWidth>
-              <InputLabel>{t('common.property')}</InputLabel>
-              <Select
-                label={t('common.property')}
-                value={selectedPropertyId != null ? String(selectedPropertyId) : ''}
-                onChange={(e) => {
-                  const raw = e.target.value as string
-                  setSelectedPropertyId(raw === '' ? null : Number(raw))
-                  setReconstructResult(null)
-                }}
-              >
-                <MenuItem value="" disabled>
-                  {t('ledger.selectProperty')}
-                </MenuItem>
-                {properties.map((p) => (
-                  <MenuItem key={p.id} value={p.id}>
-                    {p.name} ({p.code})
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 6, sm: 3 }}>
-            <TextField
-              label={t('common.fromDate')}
-              type="date"
-              value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              fullWidth
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-          </Grid>
-          <Grid size={{ xs: 6, sm: 3 }}>
-            <TextField
-              label={t('common.toDate')}
-              type="date"
-              value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              fullWidth
-              slotProps={{ inputLabel: { shrink: true } }}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 2 }}>
-            <Button
-              variant="outlined"
-              fullWidth
-              onClick={() => {
-                setFromDate('')
-                setToDate('')
-              }}
-            >
-              {t('common.clearFilters')}
-            </Button>
-          </Grid>
-        </Grid>
-      </Paper>
+      <LedgerFilterBar
+        properties={properties}
+        selectedPropertyId={selectedPropertyId}
+        onPropertyChange={(nextId) => {
+          setSelectedPropertyId(nextId)
+          setReconstructResult(null)
+        }}
+        fromDate={fromDate}
+        onFromDateChange={setFromDate}
+        toDate={toDate}
+        onToDateChange={setToDate}
+        onClearFilters={() => {
+          setFromDate('')
+          setToDate('')
+        }}
+      />
 
       {/* Reporting-currency toggle: shows when the property currency differs from the reporting
           currency (otherwise the native view IS the reporting view). Toggling ON re-fetches the
