@@ -107,6 +107,10 @@
       "prettier --write"
     ]
   },
+  "overrides": {
+    "tar": "8.1.10",
+    "unzipper": "0.12.5"
+  },
   "//": "allowScripts approvals below are VERSION-PINNED (npm 12+ install-scripts policy). After upgrading any listed package, re-run: npm install-scripts approve <pkg> — otherwise npm rebuild silently skips its native build and the app/tests fail with NODE_MODULE_VERSION mismatch.",
   "allowScripts": {
     "better-sqlite3@12.11.1": true,
