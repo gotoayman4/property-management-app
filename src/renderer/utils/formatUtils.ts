@@ -15,13 +15,18 @@ const LOCALE_MAP: Record<string, string> = {
   en: 'en'
 }
 
+/** Resolve a UI language to its Intl locale (Arabic uses Western numerals). */
+export function getNumberLocale(language: string): string {
+  return LOCALE_MAP[language] || 'en'
+}
+
 /**
  * Format a monetary amount with the user's current locale.
  * Example: formatCurrency(1500.5, 'ar', 'JOD') → "١٬٥٠٠٫٥٠ JOD"
  *          formatCurrency(1500.5, 'en', 'JOD') → "1,500.50 JOD"
  */
 export function formatCurrency(amount: number, language: string, currency: string): string {
-  const locale = LOCALE_MAP[language] || 'en'
+  const locale = getNumberLocale(language)
   const formatted = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
@@ -37,7 +42,7 @@ export function formatCurrency(amount: number, language: string, currency: strin
  * Example: formatNumber(1500, 'ar') → "١٬٥٠٠"
  */
 export function formatNumber(amount: number, language: string): string {
-  const locale = LOCALE_MAP[language] || 'en'
+  const locale = getNumberLocale(language)
   return new Intl.NumberFormat(locale).format(amount)
 }
 
@@ -64,6 +69,6 @@ export function formatDateTime(dateStr: string | null | undefined, language: str
   const normalised = dateStr.includes('T') ? dateStr : `${dateStr.replace(' ', 'T')}Z`
   const date = new Date(normalised)
   if (Number.isNaN(date.getTime())) return dateStr
-  const locale = LOCALE_MAP[language] || 'en'
+  const locale = getNumberLocale(language)
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }

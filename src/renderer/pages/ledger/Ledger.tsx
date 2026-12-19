@@ -19,6 +19,7 @@ import PageHeader from '../../components/PageHeader'
 import ReconstructBalanceCard from '../../components/ReconstructBalanceCard'
 import StandardTable from '../../components/StandardTable'
 import { useSnackbar } from '../../hooks/useSnackbar'
+import { getNumberLocale } from '../../utils/formatUtils'
 import { buildLedgerColumns } from './ledgerColumns'
 import { LedgerFilterBar } from './LedgerFilterBar'
 import type { LedgerRow, LedgerSummary, Property } from './ledgerTypes'
@@ -26,7 +27,7 @@ import { ManualAdjustmentDialog } from './ManualAdjustmentDialog'
 
 export default function Ledger(): React.ReactElement {
   const { t, i18n } = useTranslation()
-  const numberLocale = i18n.language === 'ar' ? 'ar-u-nu-latn' : 'en'
+  const numberLocale = getNumberLocale(i18n.language)
   const { snack, showError, showSuccess, hideSnackbar } = useSnackbar()
 
   const [properties, setProperties] = useState<Property[]>([])

@@ -28,6 +28,7 @@ import { useTranslation } from 'react-i18next'
 import GlobalSnackbar from '../../components/GlobalSnackbar'
 import StandardTable from '../../components/StandardTable'
 import { useSnackbar } from '../../hooks/useSnackbar'
+import { getNumberLocale } from '../../utils/formatUtils'
 
 interface PendingDueRow {
   template_id: number
@@ -131,7 +132,7 @@ export default function PendingRecurringInstances({
       flex: 1,
       renderCell: (params) => {
         const row = params.row as PendingDueRow
-        return `${row.amount.toLocaleString(i18n.language === 'ar' ? 'ar-u-nu-latn' : 'en')} ${row.currency}`
+        return `${row.amount.toLocaleString(getNumberLocale(i18n.language))} ${row.currency}`
       }
     },
     {

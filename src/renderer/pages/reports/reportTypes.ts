@@ -5,6 +5,7 @@
  *         components stay in sync without circular imports.
  */
 import type { GridColDef } from '@mui/x-data-grid'
+import { getNumberLocale } from '../../utils/formatUtils'
 
 export type ReportType =
   | 'income'
@@ -115,7 +116,7 @@ export function buildGridColumns(
       base.type = 'number'
       base.valueFormatter = (value: unknown) => {
         const n = Number(value ?? 0)
-        return n.toLocaleString(lang === 'ar' ? 'ar-u-nu-latn' : 'en', {
+        return n.toLocaleString(getNumberLocale(lang), {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2
         })

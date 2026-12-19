@@ -24,6 +24,7 @@ import PageHeader from '../../components/PageHeader'
 import StandardDialog from '../../components/StandardDialog'
 import StandardTable from '../../components/StandardTable'
 import { useSnackbar } from '../../hooks/useSnackbar'
+import { getNumberLocale } from '../../utils/formatUtils'
 import PendingRecurringInstances from './PendingRecurringInstances'
 import { RecurringExpenseForm } from './RecurringExpenseForm'
 
@@ -187,7 +188,7 @@ export function RecurringExpenseList(): React.ReactElement {
       flex: 1,
       renderCell: (params) => {
         const row = params.row as RecurringTemplate
-        return `${row.amount.toLocaleString(i18n.language === 'ar' ? 'ar-u-nu-latn' : 'en')} ${row.currency}`
+        return `${row.amount.toLocaleString(getNumberLocale(i18n.language))} ${row.currency}`
       }
     },
     {

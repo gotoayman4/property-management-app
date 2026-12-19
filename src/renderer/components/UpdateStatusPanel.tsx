@@ -16,6 +16,7 @@ import { Alert, Box, Button, CircularProgress, LinearProgress, Typography } from
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import type { UpdateState } from '../../preload/index.d'
+import { getNumberLocale } from '../utils/formatUtils'
 
 interface UpdateStatusPanelProps {
   /** Live updater state (null until the first IPC round-trip = treated as idle). */
@@ -40,7 +41,7 @@ export default function UpdateStatusPanel({ update }: UpdateStatusPanelProps): R
   const busy = phase === 'checking' || phase === 'downloading' || phase === 'verifying'
 
   const publishedDate = update?.info?.publishedAt
-    ? new Intl.DateTimeFormat(i18n.language === 'ar' ? 'ar-u-nu-latn' : 'en', {
+    ? new Intl.DateTimeFormat(getNumberLocale(i18n.language), {
         dateStyle: 'medium'
       }).format(new Date(update.info.publishedAt))
     : ''

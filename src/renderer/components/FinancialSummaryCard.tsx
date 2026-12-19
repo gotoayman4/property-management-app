@@ -3,6 +3,7 @@ import { Card, CardContent, Grid, Stack, Typography, Chip } from '@mui/material'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CurrencyFinancialRow, ConsolidatedSummary } from '../pages/dashboard/dashboardTypes'
+import { getNumberLocale } from '../utils/formatUtils'
 
 interface FinancialSummaryCardProps {
   loading: boolean
@@ -22,7 +23,7 @@ export default function FinancialSummaryCard({
   const { t: hookT, i18n: hookI18n } = useTranslation()
   const t = propT || hookT
   const i18n = propI18n || hookI18n
-  const locale = i18n.language === 'ar' ? 'ar-u-nu-latn' : 'en'
+  const locale = getNumberLocale(i18n.language)
   const fmt = (v: number): string => v.toLocaleString(locale)
   const fmtNet = (v: number): string =>
     v > 0 ? `+${v.toLocaleString(locale)}` : v.toLocaleString(locale)
