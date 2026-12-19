@@ -57,7 +57,7 @@ test('language toggle flips document direction between RTL and LTR', async () =>
 
   // Click the in-AppBar language toggle (button whose label switches to the OTHER language)
   await window
-    .getByRole('button', { name: /english|العربية/i })
+    .getByRole('button', { name: /toggle language|تبديل اللغة/i })
     .first()
     .click()
 
