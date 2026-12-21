@@ -9,6 +9,7 @@
  *   - AGENTS.md: dual-direction coverage mandatory — both ar-rtl and en-ltr projects
  *     run the same test body.
  *   - Each test launches a fresh Electron instance (clean database).
+ *   - Backup lives under Settings › Backup & Data.
  *   - Restore restarts the app — the test handles the new window.
  *   - Playwright auto-waits on role+name locators; no arbitrary sleeps.
  *
@@ -17,7 +18,7 @@
  */
 
 import { test, expect, type ElectronApplication, type Page } from '@playwright/test'
-import { launchApp } from './helpers'
+import { launchApp, clickNav } from './helpers'
 
 let app: ElectronApplication
 let window: Page
@@ -30,112 +31,83 @@ test.afterEach(async () => {
   await app.close()
 })
 
-test('creating a backup shows it in the backup list', async () => {
-  const nav = window.getByRole('navigation', { name: /navigation drawer/i })
-  await expect(nav).toBeVisible({ timeout: 20_000 })
-
-  // Navigate to backup page
-  await nav.locator('a[href="#/backup"]').click()
-
-  // Page heading visible
-  await expect(window.getByRole('heading', { name: /backup|نسخة احتياطية/i })).toBeVisible({
-    timeout: 10_000
-  })
-
-  // Click "Backup Now"
-  const backupBtn = window.getByRole('button', { name: /backup now|إنشاء نسخة/i }).first()
-  await expect(backupBtn).toBeVisible()
-  await backupBtn.click()
-
-  // Button shows "Creating backup..." state then returns to normal
-  // Wait for the backup list to show at least one row
+/** Open Settings › Backup & Data and wait for the Backup & Restore page. */
+async function openBackupPage(win: Page): Promise<void> {
+  await clickNav(win, '/settings')
+  await win.getByRole('button', { name: /backup & data|النسخ الاحتياطي والبيانات/i }).click()
   await expect(
-    window
-      .locator('[role="row"]')
-      .filter({ hasText: /success|ناجح/i })
-      .first()
-  ).toBeVisible({ timeout: 15_000 })
-})
+    win.getByRole('heading', { name: /^backup & restore$|^النسخ الاحتياطي والاستعادة$/i })
+  ).toBeVisible({ timeout: 10_000 })
+}
 
-test('backup restore flow — two-step confirmation', async () => {
-  const nav = window.getByRole('navigation', { name: /navigation drawer/i })
-  await expect(nav).toBeVisible({ timeout: 20_000 })
-
-  // Navigate to backup page
-  await nav.locator('a[href="#/backup"]').click()
-  await expect(window.getByRole('heading', { name: /backup|نسخة احتياطية/i })).toBeVisible({
-    timeout: 10_000
-  })
-
-  // Step 1: Create a backup first so there's something to restore
-  const backupBtn = window.getByRole('button', { name: /backup now|إنشاء نسخة/i }).first()
-  await backupBtn.click()
-
-  // Wait for the backup row to appear
-  await expect(
-    window
-      .locator('[role="row"]')
-      .filter({ hasText: /success|ناجح/i })
-      .first()
-  ).toBeVisible({ timeout: 15_000 })
-
-  // Step 2: Click the "Restore" button on the backup row (per-row action)
-  const restoreRowBtn = window
+const successRow = (win: Page): ReturnType<Page['locator']> =>
+  win
     .locator('[role="row"]')
     .filter({ hasText: /success|ناجح/i })
     .first()
-    .getByRole('button', { name: /restore|استعادة/i })
-  await restoreRowBtn.click()
 
-  // Select backup dialog opens
+test('creating a backup shows it in the backup list', async () => {
+  await openBackupPage(window)
+
+  // Click "Backup Now"
+  const backupBtn = window.getByRole('button', { name: /backup now|نسخ احتياطي الآن/i }).first()
+  await expect(backupBtn).toBeVisible()
+  await backupBtn.click()
+
+  // Backup completes and its row shows Success
+  await expect(successRow(window)).toBeVisible({ timeout: 15_000 })
+})
+
+test('backup restore flow — two-step confirmation', async () => {
+  await openBackupPage(window)
+
+  // Step 1: Create a backup first so there's something to restore
+  await window
+    .getByRole('button', { name: /backup now|نسخ احتياطي الآن/i })
+    .first()
+    .click()
+  await expect(successRow(window)).toBeVisible({ timeout: 15_000 })
+
+  // Step 2: Open header Restore → choose backup from history
+  await window
+    .getByRole('button', { name: /^restore$|^استعادة$/i })
+    .first()
+    .click()
   const selectDialog = window.getByRole('dialog')
   await expect(selectDialog).toBeVisible({ timeout: 10_000 })
 
-  // Select the first backup from the dropdown
-  await window.getByLabel(/select backup|اختر نسخة/i).click()
-  await window.getByRole('option').first().click()
+  await selectDialog.getByLabel(/select backup file|اختر ملف النسخة الاحتياطية/i).click()
+  // Option 0 is the placeholder; option 1 is the first real backup
+  await window.getByRole('option').nth(1).click()
+  await selectDialog.getByRole('button', { name: /^next$|^التالي$/i }).click()
 
-  // Click Next
-  await window.getByRole('button', { name: /next|التالي/i }).click()
+  // Restore confirmation dialog — type "confirm" to proceed (FR-BAK-05)
+  const confirmField = window.getByLabel(/type.*confirm|اكتب.*confirm/i)
+  await expect(confirmField).toBeVisible({ timeout: 10_000 })
+  await confirmField.fill('confirm')
 
-  // Restore confirmation dialog — type "confirm" to proceed
-  await expect(window.getByLabel(/type.*confirm|اكتب.*تأكيد/i)).toBeVisible({
-    timeout: 10_000
-  })
-  await window.getByLabel(/type.*confirm|اكتب.*تأكيد/i).fill('confirm')
-
-  // Click Restore button
   await window
-    .getByRole('button', { name: /restore|استعادة/i })
-    .last()
+    .getByRole('dialog')
+    .getByRole('button', { name: /^restore$|^استعادة$/i })
     .click()
 
   // Post-restore restart dialog appears
-  await expect(window.getByRole('heading', { name: /restart|إعادة تشغيل/i })).toBeVisible({
-    timeout: 15_000
-  })
+  await expect(
+    window.getByRole('heading', { name: /restart required|مطلوب إعادة التشغيل/i })
+  ).toBeVisible({ timeout: 15_000 })
 
   // Click "Later" to avoid restarting during the test
-  await window.getByRole('button', { name: /later|لاحقاً/i }).click()
+  await window.getByRole('button', { name: /^later$|لاحقاً/i }).click()
 })
 
 test('backup page loads with all action buttons', async () => {
-  const nav = window.getByRole('navigation', { name: /navigation drawer/i })
-  await expect(nav).toBeVisible({ timeout: 20_000 })
+  await openBackupPage(window)
 
-  // Navigate to backup page
-  await nav.locator('a[href="#/backup"]').click()
-
-  // All three header buttons are visible
-  await expect(window.getByRole('heading', { name: /backup|نسخة احتياطية/i })).toBeVisible({
-    timeout: 10_000
-  })
-
-  await expect(window.getByRole('button', { name: /backup now|إنشاء نسخة/i }).first()).toBeVisible()
-
+  await expect(
+    window.getByRole('button', { name: /backup now|نسخ احتياطي الآن/i }).first()
+  ).toBeVisible()
   await expect(
     window.getByRole('button', { name: /quick backup|نسخة سريعة/i }).first()
   ).toBeVisible()
-
-  await expect(window.getByRole('button', { name: /restore|استعادة/i }).first()).toBeVisible()
+  await expect(window.getByRole('button', { name: /^restore$|^استعادة$/i }).first()).toBeVisible()
 })

@@ -99,6 +99,7 @@ npm run test:e2e            # E2E tests (Playwright, builds first)
 - Located in `e2e/` directory
 - Run against the built app (`npm run build` first)
 - Two projects: `ar-rtl` and `en-ltr` (dual-direction coverage)
+- Each test launches with a throwaway SQLite database via the unpackaged-only `PROPMANAGER_E2E_DB_PATH` override; the temp folder is removed when the app closes
 
 ## Architecture Decision Records
 

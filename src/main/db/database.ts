@@ -16,17 +16,19 @@ const isDev = typeof app !== 'undefined' && app ? !app.isPackaged : true
  *           Every caller (backupService, backupIpc) consumes this constant.
  */
 export const dbPath: string =
-  typeof app !== 'undefined' && app
-    ? isDev
-      ? join(app.getAppPath(), 'database.db')
-      : (() => {
-          const userDataPath = app.getPath('userData')
-          if (!existsSync(userDataPath)) {
-            mkdirSync(userDataPath, { recursive: true })
-          }
-          return join(userDataPath, 'database.db')
-        })()
-    : join(process.cwd(), 'database.db')
+  typeof app !== 'undefined' && app && !app.isPackaged && process.env.PROPMANAGER_E2E_DB_PATH
+    ? process.env.PROPMANAGER_E2E_DB_PATH
+    : typeof app !== 'undefined' && app
+      ? isDev
+        ? join(app.getAppPath(), 'database.db')
+        : (() => {
+            const userDataPath = app.getPath('userData')
+            if (!existsSync(userDataPath)) {
+              mkdirSync(userDataPath, { recursive: true })
+            }
+            return join(userDataPath, 'database.db')
+          })()
+      : join(process.cwd(), 'database.db')
 
 /**
  * INTENT: In dev, point better-sqlite3 at the prebuilt ABI-148 binary downloaded by
