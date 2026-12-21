@@ -248,12 +248,12 @@ export default function PropertyForm({
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth size="small" error={!!errors.type}>
-                <InputLabel>{t('property.type')}</InputLabel>
+                <InputLabel id="property-type-label">{t('property.type')}</InputLabel>
                 <Controller
                   name="type"
                   control={control}
                   render={({ field }) => (
-                    <Select {...field} label={t('property.type')}>
+                    <Select {...field} labelId="property-type-label" label={t('property.type')}>
                       <MenuItem value="apartment">{t('property.apartment')}</MenuItem>
                       <MenuItem value="shop">{t('property.shop')}</MenuItem>
                     </Select>
@@ -267,12 +267,16 @@ export default function PropertyForm({
             <Grid size={{ xs: 12, sm: 6 }}>
               <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
                 <FormControl fullWidth size="small" error={!!errors.country}>
-                  <InputLabel>{t('property.country')}</InputLabel>
+                  <InputLabel id="property-country-label">{t('property.country')}</InputLabel>
                   <Controller
                     name="country"
                     control={control}
                     render={({ field }) => (
-                      <Select {...field} label={t('property.country')}>
+                      <Select
+                        {...field}
+                        labelId="property-country-label"
+                        label={t('property.country')}
+                      >
                         {countries.map((c) => (
                           <MenuItem key={c.code} value={c.code}>
                             {getLocalizedCountryName(c.code, i18n.language, c.name)}
@@ -327,12 +331,12 @@ export default function PropertyForm({
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth size="small" error={!!errors.status}>
-                <InputLabel>{t('common.status')}</InputLabel>
+                <InputLabel id="property-status-label">{t('common.status')}</InputLabel>
                 <Controller
                   name="status"
                   control={control}
                   render={({ field }) => (
-                    <Select {...field} label={t('common.status')}>
+                    <Select {...field} labelId="property-status-label" label={t('common.status')}>
                       <MenuItem value="vacant">{t('property.statusVacant')}</MenuItem>
                       <MenuItem value="rented">{t('property.statusRented')}</MenuItem>
                       <MenuItem value="maintenance">{t('property.statusMaintenance')}</MenuItem>

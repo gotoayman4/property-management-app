@@ -55,12 +55,12 @@ export function ContractFormFields({
       </Grid>
       <Grid size={{ xs: 12, sm: 6 }}>
         <FormControl fullWidth error={!!errors.status}>
-          <InputLabel>{t('contract.status')}</InputLabel>
+          <InputLabel id="contract-status-label">{t('contract.status')}</InputLabel>
           <Controller
             name="status"
             control={control}
             render={({ field }) => (
-              <Select {...field} label={t('contract.status')}>
+              <Select {...field} labelId="contract-status-label" label={t('contract.status')}>
                 <MenuItem value="draft">{t('contract.draft')}</MenuItem>
                 <MenuItem value="active">{t('contract.active')}</MenuItem>
                 <MenuItem value="expired">{t('contract.expired')}</MenuItem>
@@ -72,7 +72,7 @@ export function ContractFormFields({
       </Grid>
       <Grid size={{ xs: 12, sm: 6 }}>
         <FormControl fullWidth error={!!errors.property_id}>
-          <InputLabel>{t('contract.property')}</InputLabel>
+          <InputLabel id="contract-property-label">{t('contract.property')}</InputLabel>
           <Controller
             name="property_id"
             control={control}
@@ -81,6 +81,7 @@ export function ContractFormFields({
               return (
                 <Select
                   {...field}
+                  labelId="contract-property-label"
                   label={t('contract.property')}
                   value={hasOption ? field.value : ''}
                   onChange={(e) => field.onChange(Number(e.target.value))}
@@ -101,7 +102,7 @@ export function ContractFormFields({
       </Grid>
       <Grid size={{ xs: 12, sm: 6 }}>
         <FormControl fullWidth error={!!errors.tenant_id}>
-          <InputLabel>{t('contract.tenant')}</InputLabel>
+          <InputLabel id="contract-tenant-label">{t('contract.tenant')}</InputLabel>
           <Controller
             name="tenant_id"
             control={control}
@@ -110,6 +111,7 @@ export function ContractFormFields({
               return (
                 <Select
                   {...field}
+                  labelId="contract-tenant-label"
                   label={t('contract.tenant')}
                   value={hasOption ? field.value : ''}
                   onChange={(e) => field.onChange(Number(e.target.value))}
@@ -171,12 +173,12 @@ export function ContractFormFields({
       </Grid>
       <Grid size={{ xs: 12, sm: 6 }}>
         <FormControl fullWidth>
-          <InputLabel>{t('contract.frequency')}</InputLabel>
+          <InputLabel id="contract-frequency-label">{t('contract.frequency')}</InputLabel>
           <Controller
             name="payment_frequency"
             control={control}
             render={({ field }) => (
-              <Select {...field} label={t('contract.frequency')}>
+              <Select {...field} labelId="contract-frequency-label" label={t('contract.frequency')}>
                 <MenuItem value="monthly">{t('contract.monthly')}</MenuItem>
                 <MenuItem value="quarterly">{t('contract.quarterly')}</MenuItem>
                 <MenuItem value="every_4_months">{t('contract.every_4_months')}</MenuItem>

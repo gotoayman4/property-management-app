@@ -70,7 +70,7 @@ export function PaymentFormFields({
     <Grid container spacing={3}>
       <Grid size={{ xs: 12, sm: 6 }}>
         <FormControl fullWidth error={!!errors.property_id}>
-          <InputLabel>{t('common.property')}</InputLabel>
+          <InputLabel id="payment-property-label">{t('common.property')}</InputLabel>
           <Controller
             name="property_id"
             control={control}
@@ -79,6 +79,7 @@ export function PaymentFormFields({
               return (
                 <Select
                   {...field}
+                  labelId="payment-property-label"
                   label={t('common.property')}
                   value={hasOption ? field.value : ''}
                   onChange={(e) => field.onChange(Number(e.target.value))}
@@ -100,12 +101,13 @@ export function PaymentFormFields({
 
       <Grid size={{ xs: 12, sm: 6 }}>
         <FormControl fullWidth>
-          <InputLabel>{t('payment.selectContract')}</InputLabel>
+          <InputLabel id="payment-contract-label">{t('payment.selectContract')}</InputLabel>
           <Controller
             name="contract_id"
             control={control}
             render={({ field }) => (
               <Select
+                labelId="payment-contract-label"
                 label={t('payment.selectContract')}
                 value={field.value ? String(field.value) : ''}
                 onChange={(e) =>
@@ -126,12 +128,12 @@ export function PaymentFormFields({
 
       <Grid size={{ xs: 12, sm: 6 }}>
         <FormControl fullWidth>
-          <InputLabel>{t('payment.paymentType')}</InputLabel>
+          <InputLabel id="payment-type-label">{t('payment.paymentType')}</InputLabel>
           <Controller
             name="payment_type"
             control={control}
             render={({ field }) => (
-              <Select {...field} label={t('payment.paymentType')}>
+              <Select {...field} labelId="payment-type-label" label={t('payment.paymentType')}>
                 <MenuItem value="rent">{t('payment.rent')}</MenuItem>
                 <MenuItem value="deposit">{t('payment.deposit')}</MenuItem>
                 <MenuItem value="other_income">{t('payment.otherIncome')}</MenuItem>
@@ -183,12 +185,12 @@ export function PaymentFormFields({
 
       <Grid size={{ xs: 12, sm: 6 }}>
         <FormControl fullWidth>
-          <InputLabel>{t('payment.paymentMethod')}</InputLabel>
+          <InputLabel id="payment-method-label">{t('payment.paymentMethod')}</InputLabel>
           <Controller
             name="payment_method"
             control={control}
             render={({ field }) => (
-              <Select {...field} label={t('payment.paymentMethod')}>
+              <Select {...field} labelId="payment-method-label" label={t('payment.paymentMethod')}>
                 <MenuItem value="cash">{t('payment.methodCash')}</MenuItem>
                 <MenuItem value="bank_transfer">{t('payment.methodBank')}</MenuItem>
                 <MenuItem value="cheque">{t('payment.methodCheque')}</MenuItem>

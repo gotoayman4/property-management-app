@@ -44,8 +44,9 @@ export function LedgerFilterBar({
       <Grid container spacing={2} sx={{ alignItems: 'center' }}>
         <Grid size={{ xs: 12, sm: 4 }}>
           <FormControl fullWidth>
-            <InputLabel>{t('common.property')}</InputLabel>
+            <InputLabel id="ledger-property-label">{t('common.property')}</InputLabel>
             <Select
+              labelId="ledger-property-label"
               label={t('common.property')}
               value={selectedPropertyId != null ? String(selectedPropertyId) : ''}
               onChange={(e) => {
