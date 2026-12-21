@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 Release notes on GitHub Releases are generated from this file (`scripts/extract-changelog.mjs`), so every release MUST have a section here before tagging.
 
+## [1.9.1] - 2026-12-21
+
+### Changed
+
+- Faster dashboard: summary figures and recent activity now load from indexed database queries
+- Faster startup and navigation: pages other than the dashboard now load only when opened
+- Updated app and website dependencies to resolve known security advisories
+- Internal cleanup across screens and background services
+
+### Fixed
+
+- Date defaults and day countdowns on contracts, documents, dues, expenses and currency screens now use the device's local calendar day instead of UTC, preventing off-by-one-day values in some time zones
+- Dropdown fields on property, payment, contract and ledger screens now expose their field labels to assistive technology
+
 ## [1.9.0] - 2026-08-25
 
 ### Added
@@ -263,6 +277,7 @@ Release notes on GitHub Releases are generated from this file (`scripts/extract-
 - In-app auto-update system: checks GitHub Releases, verifies SHA-256 integrity, silent Inno Setup upgrade (Settings → About)
 - Bilingual (English/Arabic) Windows installer with per-user install, upgrade/downgrade handling and user-data preservation
 
+[1.9.1]: https://github.com/gotoayman4/property-management-app/releases/tag/v1.9.1
 [1.9.0]: https://github.com/gotoayman4/property-management-app/releases/tag/v1.9.0
 [1.8.0]: https://github.com/gotoayman4/property-management-app/releases/tag/v1.8.0
 [1.7.0]: https://github.com/gotoayman4/property-management-app/releases/tag/v1.7.0
