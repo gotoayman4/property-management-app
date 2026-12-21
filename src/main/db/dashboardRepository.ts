@@ -90,12 +90,9 @@ export function getDashboardSummary(db: Database, country?: string): DashboardSu
       ).cnt
 
   const wc = whereCountry(country)
-  const currentMonth = (() => {
-    const d = new Date()
-    const y = d.getFullYear()
-    const m = String(d.getMonth() + 1).padStart(2, '0')
-    return `${y}-${m}`
-  })()
+  const now = new Date()
+  const monthStart = toLocalISODate(new Date(now.getFullYear(), now.getMonth(), 1))
+  const nextMonthStart = toLocalISODate(new Date(now.getFullYear(), now.getMonth() + 1, 1))
 
   const incomeRows = db
     .prepare(
@@ -103,10 +100,11 @@ export function getDashboardSummary(db: Database, country?: string): DashboardSu
        FROM payments pay
        LEFT JOIN properties pr ON pay.property_id = pr.id
        WHERE pay.is_voided = 0
-         AND strftime('%Y-%m', pay.payment_date) = ?${wc.clause}
+         AND pay.payment_date >= ?
+         AND pay.payment_date < ?${wc.clause}
        GROUP BY pay.currency`
     )
-    .all(currentMonth, ...wc.params) as { currency: string; income: number }[]
+    .all(monthStart, nextMonthStart, ...wc.params) as { currency: string; income: number }[]
 
   const expenseRows = db
     .prepare(
@@ -114,10 +112,11 @@ export function getDashboardSummary(db: Database, country?: string): DashboardSu
        FROM expenses e
        LEFT JOIN properties pr ON e.property_id = pr.id
        WHERE e.is_voided = 0
-         AND strftime('%Y-%m', e.expense_date) = ?${wc.clause}
+         AND e.expense_date >= ?
+         AND e.expense_date < ?${wc.clause}
        GROUP BY e.currency`
     )
-    .all(currentMonth, ...wc.params) as { currency: string; expenses: number }[]
+    .all(monthStart, nextMonthStart, ...wc.params) as { currency: string; expenses: number }[]
 
   const currencyMap = new Map<string, CurrencyFinancialRow>()
   for (const r of incomeRows) {
@@ -147,21 +146,21 @@ export function getDashboardSummary(db: Database, country?: string): DashboardSu
   }))
 
   const countryClause = country ? ' AND (pr.country = @country OR pr.country IS NULL)' : ''
-  const snapshotParams: Record<string, unknown> = { currentMonth }
+  const snapshotParams: Record<string, unknown> = { monthStart, nextMonthStart }
   if (country) snapshotParams.country = country
 
   const incomeSnap = sumReportingSnapshot(db, {
     table: 'payments',
     dateColumn: 'payment_date',
     join: 'LEFT JOIN properties pr ON payments.property_id = pr.id',
-    extraWhere: `strftime('%Y-%m', payments.payment_date) = @currentMonth${countryClause}`,
+    extraWhere: `payments.payment_date >= @monthStart AND payments.payment_date < @nextMonthStart${countryClause}`,
     params: snapshotParams
   })
   const expenseSnap = sumReportingSnapshot(db, {
     table: 'expenses',
     dateColumn: 'expense_date',
     join: 'LEFT JOIN properties pr ON expenses.property_id = pr.id',
-    extraWhere: `strftime('%Y-%m', expenses.expense_date) = @currentMonth${countryClause}`,
+    extraWhere: `expenses.expense_date >= @monthStart AND expenses.expense_date < @nextMonthStart${countryClause}`,
     params: snapshotParams
   })
 
@@ -222,41 +221,61 @@ export function getRecentActivities(db: Database, country?: string): unknown[] {
 
   const query = `
     SELECT * FROM (
-      SELECT p.id, 'payment' as entity_type, p.payment_date as activity_date,
-             p.amount, p.currency, p.base_amount, p.reporting_currency,
-             pr.name as property_name,
-             NULL as contract_number, NULL as entity_name, NULL as entity_code, p.created_at
-      FROM payments p
-      JOIN properties pr ON p.property_id = pr.id
-      ${country ? 'WHERE pr.country = ? AND p.is_voided = 0' : 'WHERE p.is_voided = 0'}
+      SELECT * FROM (
+        SELECT p.id, 'payment' as entity_type, p.payment_date as activity_date,
+               p.amount, p.currency, p.base_amount, p.reporting_currency,
+               pr.name as property_name,
+               NULL as contract_number, NULL as entity_name, NULL as entity_code, p.created_at
+        FROM payments p
+        JOIN properties pr ON p.property_id = pr.id
+        ${country ? 'WHERE pr.country = ? AND p.is_voided = 0' : 'WHERE p.is_voided = 0'}
+        ORDER BY p.created_at DESC
+        LIMIT 10
+      )
       UNION ALL
-      SELECT e.id, 'expense' as entity_type, e.expense_date as activity_date,
-             e.amount, e.currency, e.base_amount, e.reporting_currency, COALESCE(pr.name, '') as property_name,
-             NULL as contract_number, NULL as entity_name, NULL as entity_code, e.created_at
-      FROM expenses e
-      LEFT JOIN properties pr ON e.property_id = pr.id
-      ${country ? 'WHERE (pr.country = ? OR e.property_id IS NULL) AND e.is_voided = 0' : 'WHERE e.is_voided = 0'}
+      SELECT * FROM (
+        SELECT e.id, 'expense' as entity_type, e.expense_date as activity_date,
+               e.amount, e.currency, e.base_amount, e.reporting_currency, COALESCE(pr.name, '') as property_name,
+               NULL as contract_number, NULL as entity_name, NULL as entity_code, e.created_at
+        FROM expenses e
+        LEFT JOIN properties pr ON e.property_id = pr.id
+        ${country ? 'WHERE (pr.country = ? OR e.property_id IS NULL) AND e.is_voided = 0' : 'WHERE e.is_voided = 0'}
+        ORDER BY e.created_at DESC
+        LIMIT 10
+      )
       UNION ALL
-      SELECT c.id, 'contract' as entity_type, c.start_date as activity_date,
-             NULL as amount, NULL as currency, NULL as base_amount, NULL as reporting_currency,
-             pr.name as property_name,
-             c.contract_number, NULL as entity_name, NULL as entity_code, c.created_at
-      FROM contracts c
-      JOIN properties pr ON c.property_id = pr.id
-      ${prClause}
+      SELECT * FROM (
+        SELECT c.id, 'contract' as entity_type, c.start_date as activity_date,
+               NULL as amount, NULL as currency, NULL as base_amount, NULL as reporting_currency,
+               pr.name as property_name,
+               c.contract_number, NULL as entity_name, NULL as entity_code, c.created_at
+        FROM contracts c
+        JOIN properties pr ON c.property_id = pr.id
+        ${prClause}
+        ORDER BY c.created_at DESC
+        LIMIT 10
+      )
       UNION ALL
-      SELECT id, 'property' as entity_type, substr(created_at, 1, 10) as activity_date,
-             NULL as amount, NULL as currency, NULL as base_amount, NULL as reporting_currency,
-             NULL as property_name,
-             NULL as contract_number, name as entity_name, code as entity_code, created_at
-      FROM properties
-      ${propClause}
+      SELECT * FROM (
+        SELECT id, 'property' as entity_type, substr(created_at, 1, 10) as activity_date,
+               NULL as amount, NULL as currency, NULL as base_amount, NULL as reporting_currency,
+               NULL as property_name,
+               NULL as contract_number, name as entity_name, code as entity_code, created_at
+        FROM properties
+        ${propClause}
+        ORDER BY created_at DESC
+        LIMIT 10
+      )
       UNION ALL
-      SELECT id, 'tenant' as entity_type, substr(created_at, 1, 10) as activity_date,
-             NULL as amount, NULL as currency, NULL as base_amount, NULL as reporting_currency,
-             NULL as property_name,
-             NULL as contract_number, fullname as entity_name, code as entity_code, created_at
-      FROM tenants
+      SELECT * FROM (
+        SELECT id, 'tenant' as entity_type, substr(created_at, 1, 10) as activity_date,
+               NULL as amount, NULL as currency, NULL as base_amount, NULL as reporting_currency,
+               NULL as property_name,
+               NULL as contract_number, fullname as entity_name, code as entity_code, created_at
+        FROM tenants
+        ORDER BY created_at DESC
+        LIMIT 10
+      )
     ) ORDER BY created_at DESC LIMIT 10
   `
   return db.prepare(query).all(...(country ? [country, country, country, country] : []))
